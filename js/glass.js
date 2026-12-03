@@ -11,7 +11,7 @@ const s=D.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("wi
 s.innerHTML=`<filter id="gl-rf" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m" href="${c.toDataURL()}"/><feDisplacementMap in="SourceGraphic" in2="m" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>`;
 D.body.appendChild(s)}
 /* 2) حقن طبقة اللمعان والحافة في العناصر الزجاجية (بما فيها اللي بيتعمل بالـ JS بعدين) */
-const SEL=".navbar,.nav-btn,.nav-cta,.btn-primary,.btn-ghost,.contact-btn,.contact-panel,.proj-card,.chip,.filter-bar,.avatar-tag,.chat-fab,.chat-panel,.modal-close";
+const SEL=".navbar,.nav-btn,.nav-cta,.btn-primary,.btn-ghost,.contact-btn,.contact-panel,.proj-card,.bento-card,.chip,.avatar-tag,.chat-fab,.chat-panel,.modal-close";
 const skin=el=>{if(el.querySelector(":scope>.gl"))return;if(getComputedStyle(el).position==="static")el.style.position="relative";
 const g=D.createElement("i");g.className="gl";g.setAttribute("aria-hidden","true");el.appendChild(g)};
 const scan=r=>{(r.matches&&r.matches(SEL)?[r]:[]).concat([...r.querySelectorAll(SEL)]).forEach(skin)};
@@ -31,18 +31,21 @@ for(const s of S){if(Math.abs(s.x-s.t)<.05&&Math.abs(s.v)<.5){s.x=s.t;s.v=0;cont
 P.forEach(p=>p.put());run=a;if(a)requestAnimationFrame(tick)}
 const P=[];
 /* 5) مؤشر سائل: بيتمدّد ويتضغط حسب السرعة (nav-links و filter-bar) */
-function pill(box,itemSel,hover){if(!box||box.querySelector(":scope>.gl-ind"))return;
-const ind=D.createElement("i");ind.className="gl-ind";box.insertBefore(ind,box.firstChild);
-const X=sp(210,18),W=sp(210,18);let first=1;
-const put=()=>{const q=Math.min(Math.abs(X.v)/3500,.22);ind.style.width=W.x*(1+q)+"px";ind.style.transform=`translate3d(${X.x-W.x*q/2}px,0,0) scaleY(${1-q*.5})`};P.push({put});
+function pill(box,itemSel,cls,hover){if(!box||box.querySelector(":scope>.gl-ind"))return;
+const ind=D.createElement("i");ind.className="gl-ind "+(cls||"");box.insertBefore(ind,box.firstChild);
+const X=sp(260,22),Y=sp(260,22),W=sp(260,22),H=sp(260,22);let first=1;
+/* المؤشر بياخد مقاس الزرار الفعلي بالكسور (x,y,w,h)، وبيتمدّد حسب السرعة وبيرجع للمقاس بالظبط */
+const put=()=>{const q=Math.min(Math.abs(X.v)/3500,.22);ind.style.width=W.x*(1+q)+"px";ind.style.height=H.x*(1-q*.35)+"px";ind.style.transform=`translate3d(${X.x-W.x*q/2}px,${Y.x+H.x*q*.175}px,0)`};P.push({put});
 const cur=()=>box.querySelector(itemSel+".active,"+itemSel+"[aria-selected=true]");
-const to=a=>{if(!a){if(ind.classList.contains("on"))ind.classList.remove("on");return}
-if(first){X.x=X.t=a.offsetLeft;W.x=W.t=a.offsetWidth;first=0;put()}else{X.t=a.offsetLeft;W.t=a.offsetWidth;go()}if(!ind.classList.contains("on"))ind.classList.add("on")};
-box.addEventListener("pointerover",e=>{const a=e.target.closest(itemSel);if(a&&hover!==false)to(a)});
-box.addEventListener("pointerleave",()=>to(cur()));
-new MutationObserver(m=>{if(m.every(r=>r.target===ind))return;to(cur())}).observe(box,{attributes:true,subtree:true,attributeFilter:["class","aria-selected"]});
-addEventListener("resize",()=>to(cur()));
-setTimeout(()=>to(cur()),300);D.fonts&&D.fonts.ready.then(()=>to(cur()))}
-const boot=()=>{pill(D.querySelector(".nav-links"),"a");pill(D.getElementById("filterBar"),".filter-btn",false)};
+const to=(a,now)=>{if(!a){if(ind.classList.contains("on"))ind.classList.remove("on");return}
+const bb=box.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-bb.left,y=r.top-bb.top;
+if(first||now){X.x=X.t=x;Y.x=Y.t=y;W.x=W.t=r.width;H.x=H.t=r.height;X.v=Y.v=W.v=H.v=0;first=0;put()}else{X.t=x;Y.t=y;W.t=r.width;H.t=r.height;go()}
+if(!ind.classList.contains("on"))ind.classList.add("on")};
+if(hover){box.addEventListener("pointerover",e=>{if(e.pointerType==="touch")return;const a=e.target.closest(itemSel);if(a)to(a)});box.addEventListener("pointerleave",()=>to(cur()))}
+let tm;new MutationObserver(m=>{if(m.every(r=>r.target===ind))return;to(cur());clearTimeout(tm);tm=setTimeout(()=>to(cur()),380)}).observe(box,{attributes:true,subtree:true,attributeFilter:["class","aria-selected"]});
+if(window.ResizeObserver)new ResizeObserver(()=>to(cur(),1)).observe(box);
+addEventListener("resize",()=>to(cur(),1));
+to(cur(),1);D.fonts&&D.fonts.ready.then(()=>to(cur(),1))}
+const boot=()=>{pill(D.querySelector(".nav-links"),"a","",1);pill(D.getElementById("filterBar"),".filter-btn","teal",0)};
 boot();new MutationObserver(()=>boot()).observe(D.body,{childList:true,subtree:true});
 })();
