@@ -1,86 +1,134 @@
-/* =====================================================================
-   LIQUID GLASS LAYER (v31) — يتحمّل بعد style.css ولا يغيّر هيكل الموقع.
-   حذف السطر <link href="css/glass.css"> من index.html يرجّع الموقع زي v30 بالظبط.
-   الخامات: Clear (شفاف) · Frosted (مثلّج) · Liquid (سائل + انكسار Chromium)
-   ===================================================================== */
-:root{--gl-a:200deg;--gl-t:rgba(255,255,255,.06);--gl-t2:rgba(255,255,255,.02);--gl-e1:rgba(255,255,255,.55);--gl-e2:rgba(255,255,255,.12);--gl-sh:rgba(0,0,0,.55);--gl-spec:.2}
-html[data-theme="light"]{--gl-t:rgba(255,255,255,.5);--gl-t2:rgba(255,255,255,.22);--gl-e1:rgba(255,255,255,.95);--gl-e2:rgba(255,255,255,.4);--gl-sh:rgba(40,60,100,.28);--gl-spec:.5}
+/* =========================================================
+   ELSHEWIHI GLASS UI — v35
+   Static glass material: no pointer/finger-following lighting.
+   Mobile-first, responsive, progressive enhancement.
+   ========================================================= */
 
-/* ---- ambient: خلفية ملوّنة هادية علشان الزجاج يلاقي حاجة يكسرها ---- */
-body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;will-change:transform;filter:blur(40px)}
-body::before{width:70vmax;height:70vmax;left:-25vmax;top:-20vmax;background:radial-gradient(circle,rgba(63,110,255,.34),rgba(60,40,180,.16) 45%,transparent 70%);animation:glDrift 30s ease-in-out infinite alternate}
-body::after{width:60vmax;height:60vmax;right:-22vmax;bottom:-22vmax;background:radial-gradient(circle,rgba(34,224,224,.2),rgba(124,156,255,.14) 45%,transparent 70%);animation:glDrift 38s ease-in-out infinite alternate-reverse}
-html[data-theme="light"] body::before{opacity:.55}html[data-theme="light"] body::after{opacity:.6}
-@keyframes glDrift{to{transform:translate3d(9vw,7vh,0) scale(1.12)}}
+:root {
+  --gl-angle: 200deg;
+  --gl-tint: rgba(255, 255, 255, .075);
+  --gl-tint-2: rgba(255, 255, 255, .025);
+  --gl-edge-top: rgba(255, 255, 255, .58);
+  --gl-edge-bottom: rgba(255, 255, 255, .14);
+  --gl-shadow: rgba(0, 0, 0, .42);
+  --gl-specular: .16;
+}
 
-/* ---- GlassSurface layer (يتحقن بالـ JS جوه كل عنصر زجاجي) ---- */
-.gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;
-background:radial-gradient(110% 65% at var(--mx,28%) var(--my,-8%),rgba(255,255,255,var(--gl-spec)),transparent 58%),linear-gradient(180deg,rgba(255,255,255,.07),transparent 28%,transparent 72%,rgba(255,255,255,.05))}
-.gl::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;
-background:conic-gradient(from var(--gl-a),rgba(255,255,255,.9),rgba(255,255,255,.07) 22%,rgba(255,255,255,.4) 50%,rgba(255,255,255,.07) 78%,rgba(255,255,255,.9));
--webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-html[data-theme="light"] .gl::before{background:conic-gradient(from var(--gl-a),#fff,rgba(255,255,255,.2) 22%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.2) 78%,#fff)}
+/* Shared glass material. Add project-specific selectors here. */
+html body .navbar,
+html body .nav-btn,
+html body .chat-fab,
+html body .avatar-tag,
+html body .modal-close {
+  background: linear-gradient(160deg, var(--gl-tint), var(--gl-tint-2));
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(8px) saturate(1.8);
+  backdrop-filter: blur(8px) saturate(1.8);
+  box-shadow:
+    inset 0 1.5px 0 var(--gl-edge-top),
+    inset 0 -1px 0 var(--gl-edge-bottom),
+    inset 0 0 18px rgba(255,255,255,.055),
+    0 18px 40px -14px var(--gl-shadow);
+}
 
-/* ---- خامات مشتركة ---- */
-html body .navbar,html body .nav-btn,html body .chat-fab,html body .avatar-tag,html body .modal-close{
-background:linear-gradient(160deg,var(--gl-t),var(--gl-t2));border-color:transparent;
-backdrop-filter:blur(8px) saturate(1.8);-webkit-backdrop-filter:blur(8px) saturate(1.8);
-box-shadow:inset 0 1.5px 0 var(--gl-e1),inset 0 -1px 0 var(--gl-e2),inset 0 0 18px rgba(255,255,255,.06),0 18px 40px -14px var(--gl-sh)}
-html body .proj-card,html body .contact-panel,html body .chat-panel,html body .bento-card,html body .modal{
-background:linear-gradient(160deg,var(--gl-t),var(--gl-t2));border-color:transparent;
-backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
-box-shadow:inset 0 1.5px 0 var(--gl-e1),inset 0 -1px 0 var(--gl-e2),inset 0 0 26px rgba(255,255,255,.05),0 26px 60px -22px var(--gl-sh)}
-html body .modal{background:linear-gradient(160deg,rgba(18,26,44,.78),rgba(10,15,28,.66))}
-html[data-theme="light"] body .modal{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(240,244,252,.7))}
-html body .chat-panel{background:linear-gradient(160deg,rgba(18,26,44,.72),rgba(10,15,28,.6))}
-html[data-theme="light"] body .chat-panel{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(240,244,252,.68))}
-html body .filter-bar{position:relative}
-html body .filter-btn{background:transparent;position:relative;z-index:2;box-shadow:none}
-html body .filter-btn.active{background:transparent;border-color:transparent;color:var(--text)}
-html body .chip,html body .btn-ghost{background:linear-gradient(160deg,var(--gl-t),var(--gl-t2));backdrop-filter:blur(10px) saturate(1.5);-webkit-backdrop-filter:blur(10px) saturate(1.5);
-box-shadow:inset 0 1px 0 var(--gl-e1),inset 0 -1px 0 var(--gl-e2),0 10px 24px -14px var(--gl-sh)}
-html body .chip{border-color:transparent}
-html body .proj-card{--gl-spec:.1}
-html body .proj-card .proj-body{background:transparent}
-/* ممنوع نخفي الخلفية اللي المكوّن نفسه بيحتاجها */
-html body .modal-media{background:rgba(0,0,0,.25)}
-/* أزرار بتفضل بألوانها الأصلية، ونضيف لمعة وعمق بس */
-html body .btn-primary,html body .contact-btn,html body .nav-cta{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,0,0,.14),0 12px 28px -10px rgba(63,169,255,.45)}
+/* Optional Chromium refraction enhancement.
+   The standard blur above remains the fallback everywhere else. */
+html.rf body .modal-close {
+  -webkit-backdrop-filter: url(#gl-rf) blur(3px) saturate(1.9);
+  backdrop-filter: url(#gl-rf) blur(3px) saturate(1.9);
+}
 
-/* ---- Liquid: انكسار حقيقي (Chromium فقط) على العناصر الصغيرة/المهمة ---- */
-.rf body .navbar,.rf body .gl-ind,.rf body .chat-fab,.rf body .bento-card,.rf body .modal-close{backdrop-filter:url(#gl-rf) blur(3px) saturate(1.9)}
-html body .chat-fab{background:radial-gradient(circle at 30% 20%,rgba(120,200,255,.7),rgba(63,110,255,.55))}
+/* Static highlight + edge. There is deliberately no moving light. */
+.gl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(110% 65% at 28% -8%,
+      rgba(255,255,255,var(--gl-specular)), transparent 58%),
+    linear-gradient(180deg,
+      rgba(255,255,255,.075), transparent 28%,
+      transparent 72%, rgba(255,255,255,.045));
+}
 
-/* ---- مؤشر سائل متحرك (nav + فلاتر) ---- */
-.gl-ind{position:absolute;top:0;left:0;width:0;height:0;border-radius:100px;z-index:1;pointer-events:none;will-change:transform,width;opacity:0;
-background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));backdrop-filter:blur(2px) saturate(1.9);-webkit-backdrop-filter:blur(2px) saturate(1.9);
-box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.2),0 6px 16px -6px rgba(0,0,0,.4);transition:opacity .3s}
-.gl-ind.on{opacity:1}
-html[data-theme="light"] .gl-ind{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.4))}
-html body .nav-links{position:relative}
-html body .nav-links a{position:relative;z-index:2;background:transparent}
-html body .nav-links a:hover,html body .nav-links a.active{background:transparent}
+.gl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: conic-gradient(
+    from var(--gl-angle),
+    rgba(255,255,255,.88),
+    rgba(255,255,255,.07) 22%,
+    rgba(255,255,255,.38) 50%,
+    rgba(255,255,255,.07) 78%,
+    rgba(255,255,255,.88)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
 
-/* ---- ضغط: انضغاط خفيف + رجوع بنطّة ---- */
-.btn-primary,.btn-ghost,.contact-btn,.nav-cta,.nav-btn,.chat-fab,.filter-btn{transition:transform .45s cubic-bezier(.3,1.7,.5,1),box-shadow .3s,background .3s,color .3s}
-.btn-primary:active,.btn-ghost:active,.contact-btn:active,.nav-cta:active,.nav-btn:active,.chat-fab:active{transform:scale(.94)}
+html[data-theme="light"] .gl::before {
+  background: conic-gradient(
+    from var(--gl-angle),
+    #fff, rgba(255,255,255,.2) 22%,
+    rgba(255,255,255,.8) 50%,
+    rgba(255,255,255,.2) 78%, #fff
+  );
+}
 
-@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
-@media (prefers-reduced-transparency:reduce){html body .navbar,html body .proj-card,html body .contact-panel,html body .chat-panel,html body .chip,html body .nav-btn,html body .btn-ghost{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg-2)}body::before,body::after{display:none}}
+/* Project modal close control: sticky within the scrolling modal. */
+html body .modal-close {
+  position: sticky;
+  top: max(10px, env(safe-area-inset-top));
+  inset-inline-end: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(40px, 5vw, 46px);
+  height: clamp(40px, 5vw, 46px);
+  min-width: 40px;
+  min-height: 40px;
+  margin-block: 12px -58px;
+  margin-inline: auto 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  z-index: 30;
+  isolation: isolate;
+  color: var(--text, #eef2f8);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease, filter .18s ease;
+}
 
-/* ---- v33 ---- */
-/* الناف بار عايم دايماً: بيفضل ظاهر مع السكرول لتحت وفوق */
-html body .navbar.hide{transform:translateX(-50%) !important}
-/* مؤشر الفلاتر: نفس مقاس الزرار بالظبط، بلون تيل */
-.gl-ind.teal{background:linear-gradient(160deg,rgba(34,224,224,.3),rgba(63,169,255,.12));box-shadow:inset 0 1.5px 0 rgba(200,255,255,.8),inset 0 -1px 0 rgba(34,224,224,.35),inset 0 0 14px rgba(34,224,224,.18),0 8px 20px -8px rgba(34,224,224,.5)}
-html[data-theme="light"] .gl-ind.teal{background:linear-gradient(160deg,rgba(13,148,136,.22),rgba(37,99,235,.08))}
-/* الكروت الكبيرة (bento) = نفس خامة الناف بار السائلة */
-html body .bento-card{--gl-spec:.22;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025));backdrop-filter:blur(8px) saturate(1.8);-webkit-backdrop-filter:blur(8px) saturate(1.8);
-box-shadow:inset 0 1.5px 0 var(--gl-e1),inset 0 -1px 0 var(--gl-e2),inset 0 0 28px rgba(255,255,255,.06),0 22px 48px -18px var(--gl-sh)}
-html[data-theme="light"] body .bento-card{background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.35))}
-html body .bento-card::before{z-index:0}
-html body .bento-card>*:not(.gl){position:relative;z-index:5}
-html body .bento-icon{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border-color:transparent;box-shadow:inset 0 1px 0 var(--gl-e1),inset 0 -1px 0 var(--gl-e2)}
-/* زر الإغلاق عايم: ماسك في أعلى شاشة المودال وانت بتسكرول التفاصيل */
-html body .modal-close{position:sticky;inset:auto;top:14px;display:flex;width:46px;height:46px;margin-block:14px -60px;margin-inline:auto 14px;z-index:30;font-size:17px;color:var(--text)}
-html body .modal-close:active{transform:scale(.92)}
+html body .modal-close:active {
+  transform: scale(.94);
+}
+
+html body .modal-close:focus-visible {
+  outline: 2px solid var(--accent, #3fa9ff);
+  outline-offset: 3px;
+}
+
+/* Keep the control usable on narrow screens and short viewports. */
+@media (max-width: 480px) {
+  html body .modal-close {
+    top: max(8px, env(safe-area-inset-top));
+    margin-block: 8px -54px;
+    margin-inline: auto 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .modal-close { transition: none; }
+}
