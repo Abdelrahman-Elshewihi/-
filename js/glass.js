@@ -36,11 +36,11 @@ const ind=D.createElement("i");ind.className="gl-ind";box.insertBefore(ind,box.f
 const X=sp(210,18),W=sp(210,18);let first=1;
 const put=()=>{const q=Math.min(Math.abs(X.v)/3500,.22);ind.style.width=W.x*(1+q)+"px";ind.style.transform=`translate3d(${X.x-W.x*q/2}px,0,0) scaleY(${1-q*.5})`};P.push({put});
 const cur=()=>box.querySelector(itemSel+".active,"+itemSel+"[aria-selected=true]");
-const to=a=>{if(!a){ind.classList.remove("on");return}
-if(first){X.x=X.t=a.offsetLeft;W.x=W.t=a.offsetWidth;first=0;put()}else{X.t=a.offsetLeft;W.t=a.offsetWidth;go()}ind.classList.add("on")};
+const to=a=>{if(!a){if(ind.classList.contains("on"))ind.classList.remove("on");return}
+if(first){X.x=X.t=a.offsetLeft;W.x=W.t=a.offsetWidth;first=0;put()}else{X.t=a.offsetLeft;W.t=a.offsetWidth;go()}if(!ind.classList.contains("on"))ind.classList.add("on")};
 box.addEventListener("pointerover",e=>{const a=e.target.closest(itemSel);if(a&&hover!==false)to(a)});
 box.addEventListener("pointerleave",()=>to(cur()));
-new MutationObserver(()=>to(cur())).observe(box,{attributes:true,subtree:true,attributeFilter:["class","aria-selected"]});
+new MutationObserver(m=>{if(m.every(r=>r.target===ind))return;to(cur())}).observe(box,{attributes:true,subtree:true,attributeFilter:["class","aria-selected"]});
 addEventListener("resize",()=>to(cur()));
 setTimeout(()=>to(cur()),300);D.fonts&&D.fonts.ready.then(()=>to(cur()))}
 const boot=()=>{pill(D.querySelector(".nav-links"),"a");pill(D.getElementById("filterBar"),".filter-btn",false)};
