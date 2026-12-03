@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عبدالرحمن بورتفوليو | المهندس عبدالرحمن وليد الشويحي – مصمم جرافيك ومونتير</title>
+<meta name="description" content="عبدالرحمن بورتفوليو: الموقع الرسمي للمهندس عبدالرحمن وليد الشويحي (عبدالرحمن الشويحي) — مصمم جرافيك ولوجو وهويات بصرية، مونتير وموشن جرافيك، معلق صوتي ومطور مواقع. Eng. Abdelrahman Elshewihi portfolio.">
+<meta name="theme-color" content="#f4f7fb">
+<link rel="canonical" href="https://el-shewihi-eng.vercel.app/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap"></noscript>
+<style>
+:root{--bg:#f4f7fb;--surface:#fff;--soft:#e9eff8;--text:#0f172a;--dim:#475569;--faint:#94a3b8;--line:rgba(15,23,42,.1);--accent:#2563eb;--teal:#0f766e;--navy:#0b1220;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:400 17px/1.75 Cairo,"Segoe UI",Tahoma,system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid rgba(37,99,235,.55);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;top:-60px;inset-inline-start:12px;background:var(--navy);color:#fff;padding:8px 14px;border-radius:10px;z-index:99}
+.skip:focus{top:10px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(244,247,251,.97);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;margin-inline-end:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#14b8a6)}
+.links{display:flex;gap:2px}
+.links a{padding:4px 12px;border-radius:99px;color:var(--dim);font-size:15px}
+.links a:hover{background:var(--soft);color:var(--text)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--dim);font-size:13px;font-weight:700;line-height:1}
+.pill:hover{color:var(--text);border-color:rgba(15,23,42,.25)}
+.pill.mode{background:var(--navy);border-color:var(--navy);color:#e8eefb}
+.pill.mode b{color:#e8c46a}
+.pill.mode:hover{background:#14203a;color:#fff}
+@media(max-width:700px){.links{display:none}}
+@media(max-width:430px){.pill.mode .lbl{display:none}.pill.mode{padding:0 11px}}
+
+/* notice */
+.note{background:#e3edff;border-bottom:1px solid rgba(37,99,235,.2);font-size:14px;display:none}
+.note.show{display:block}
+.note .wrap{display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px;line-height:1.6}
+.note p{margin-inline-end:auto;color:#1e3a8a;font-size:14px}
+.note a{font-weight:700;color:var(--accent);white-space:nowrap}
+.note button{padding:2px 8px;color:#1e3a8a;font-size:16px}
+
+/* hero */
+.hero{padding:44px 0 36px;background:radial-gradient(520px 260px at 85% -10%,rgba(37,99,235,.11),transparent 70%),radial-gradient(460px 240px at 5% 0,rgba(20,184,166,.09),transparent 70%)}
+.hero-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--teal);margin-bottom:10px}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--teal);opacity:.6}
+h1{font-size:clamp(30px,6.2vw,54px);line-height:1.3;font-weight:700;letter-spacing:-.01em}
+h1 span{display:block}
+.grad{background:linear-gradient(90deg,#2563eb,#0d9488);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:99px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;border:1px solid var(--accent);transition:background .2s,transform .2s}
+.btn:hover{background:#1d4ed8}
+.av{display:flex;flex-direction:column;align-items:center;gap:12px;order:-1}
+.ring{width:128px;height:128px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#2563eb,#14b8a6)}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--bg);background:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:4px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--dim)}
+.tag i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero-in>*{animation:up .5s ease both}
+.hero-in>*:nth-child(2){animation-delay:.08s}
+@media(min-width:820px){
+ .hero{padding:72px 0 64px}
+ .hero-in{flex-direction:row;justify-content:space-between;text-align:start;gap:56px}
+ .av{order:0}
+ .ring{width:250px;height:250px;padding:5px}
+}
+
+/* sections */
+section{padding:56px 0}
+#about,#skills,#contact{content-visibility:auto;contain-intrinsic-size:auto 520px}
+.sh{max-width:720px;margin-bottom:32px}
+.sh .eyebrow{margin-bottom:6px}
+h2{font-size:clamp(26px,4.2vw,40px);line-height:1.3;font-weight:700;margin-bottom:8px}
+.sh p{color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:700px){.grid2{grid-template-columns:1fr 1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:12px}
+h3{font-size:19px;line-height:1.45;font-weight:700}
+.box p{color:var(--dim);font-size:16px;margin-top:4px}
+.quote{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);color:var(--text)!important;font-weight:700;font-size:16px}
+.sk{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:820px){.sk{grid-template-columns:repeat(3,1fr)}}
+.sk h3{margin-bottom:2px}
+.sub2{display:block;font-size:12px;letter-spacing:.08em;color:var(--faint);direction:ltr;text-align:start;margin-bottom:14px}
+[dir=rtl] .sub2{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 13px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:14.5px;direction:ltr}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* projects */
+.promo{display:none;margin-bottom:18px;padding:10px 16px;border-radius:12px;background:#e3f5f1;border:1px solid rgba(15,118,110,.25);color:#0b5c55;font-weight:700;font-size:15px}
+.promo.on{display:block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.fb{padding:5px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--dim);font-size:15px}
+.fb:hover{color:var(--text);border-color:rgba(15,23,42,.25)}
+.fb[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+@media(min-width:920px){.feat{grid-column:span 2}}
+.card{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:focus-within{outline:3px solid rgba(37,99,235,.55);outline-offset:2px}
+@media(hover:hover){.card:hover{transform:translateY(-3px);border-color:rgba(37,99,235,.35);box-shadow:0 12px 26px -16px rgba(15,23,42,.3)}}
+.media{position:relative;background:var(--soft);overflow:hidden}
+.media::before{content:"";display:block;padding-top:62.5%}
+.feat .media::before{padding-top:62.5%}
+@media(min-width:920px){.feat .media::before{padding-top:31%}}
+.media img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:10px;left:10px;padding:1px 10px;border-radius:99px;background:var(--teal);color:#fff;font-size:13px;font-weight:700;direction:ltr;z-index:1}
+[dir=rtl] .badge{left:auto;right:10px}
+.play{position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(11,18,32,.62);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.play svg{width:20px;height:20px;fill:#fff;margin-left:3px}
+.body{padding:16px 18px 6px;flex:1}
+.cat{font-size:13px;font-weight:700;color:var(--teal)}
+.card h3{margin:2px 0 4px}
+.hit{font:inherit;color:inherit;text-align:start;padding:0}
+.hit::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0}
+.hit:focus-visible{outline:0}
+.dsc{color:var(--dim);font-size:15px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.val{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 18px 0;padding:10px 0 14px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+.price{font-weight:700;color:var(--text);font-size:15px}
+.price .was{color:var(--faint);font-weight:400;margin-inline-end:4px}
+.price .now{color:var(--teal)}
+.empty{padding:34px 0;color:var(--dim)}
+.empty a{color:var(--accent);font-weight:700}
+
+/* contact */
+.contact{text-align:center;padding:36px 20px}
+.contact h2{margin-bottom:18px}
+.cbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.cb{display:inline-flex;align-items:center;gap:10px;padding:12px 26px;border-radius:99px;font-weight:700;border:1px solid var(--line);background:var(--surface);transition:transform .2s,border-color .2s}
+.cb svg{width:20px;height:20px}
+.cb.wa{background:#128c4a;border-color:#128c4a;color:#fff}
+.cb.wa:hover{background:#0f7a40}
+@media(hover:hover){.cb:hover{transform:translateY(-2px)}}
+footer{padding:30px 0 40px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+footer .fl{display:flex;gap:16px}
+footer small{display:block;width:100%;color:var(--faint);font-size:13px}
+
+/* modal */
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(11,18,32,.6)}
+.ov.open{display:flex;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{position:relative;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--surface);border-radius:20px}
+@supports(height:1dvh){.modal{max-height:92dvh}}
+.x{position:absolute;top:10px;inset-inline-end:10px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(11,18,32,.7);color:#fff;font-size:16px;line-height:36px}
+.mm{background:var(--soft)}
+.mm.hasv{background:var(--navy)}
+.mm>img{width:100%;max-height:56vh;object-fit:contain}
+.mm audio{width:100%;display:block;padding:8px}
+.vw{position:relative;width:100%;margin:0 auto}
+.vw::before{content:"";display:block;padding-top:56.25%}
+.vw.v{max-width:300px}
+.vw.v::before{padding-top:177.78%}
+.vid{position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#000;overflow:hidden}
+.vid img{width:100%;height:100%;object-fit:cover}
+.mb{padding:20px 22px 24px}
+.mb h3{font-size:24px;margin:2px 0 8px}
+.mb p{color:var(--dim);font-size:16px}
+.tech{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tech span{padding:2px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:13.5px;direction:ltr}
+.blk{margin-top:16px}
+.blk h4{font-size:15px;color:var(--text);margin-bottom:2px}
+.visit{display:none;margin-top:18px}
+.visit.on{display:inline-flex}
+.mp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+.mp .price{font-size:18px}
+.mp .badge{position:static;display:none}
+.mp .badge.on{display:inline-block}
+.mpr{display:flex;align-items:center;gap:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">تخطي إلى المحتوى</a>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a href="#main" class="logo"><span class="dot"></span> Elshewihi</a>
+    <div class="links">
+      <a href="#about" data-i18n="navAbout">نبذة</a>
+      <a href="#skills" data-i18n="navSkills">المهارات</a>
+      <a href="#projects" data-i18n="navProjects">الأعمال</a>
+      <a href="#contact" data-i18n="navContact">تواصل</a>
+    </div>
+    <button class="pill" id="lang" type="button" aria-label="Language">EN</button>
+    <a class="pill mode" id="toPro" href="index.html" data-i18n-title="modeProTip" title=""><b aria-hidden="true">✦</b><span class="lbl" data-i18n="modePro">Interactive</span></a>
+  </div>
+</nav>
+
+<div class="note" id="note" role="status">
+  <div class="wrap">
+    <p data-i18n="autoNote">اخترنا لك التجربة السلسة عشان الموقع يفتح أسرع على جهازك.</p>
+    <a href="index.html" id="noteGo" data-i18n="goPro">التجربة التفاعلية</a>
+    <button type="button" id="noteX" data-i18n-aria="close" aria-label="Close">✕</button>
+  </div>
+</div>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <div class="eyebrow">عبدالرحمن بورتفوليو / 2026</div>
+        <h1><span data-i18n="heroTitle1">طالب في كلية الهندسة،</span><span class="grad" data-i18n="heroTitle2">مصمم جرافيك وبحب البرمجة.</span></h1>
+      </div>
+      <div class="av">
+        <div class="ring"><img src="images/avatar.jpg" width="360" height="360" alt="المهندس عبدالرحمن وليد الشويحي – Eng. Abdelrahman Elshewihi"></div>
+        <div class="tag"><i></i><span data-i18n="availTag">متاح لمشاريع جديدة</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="sh">
+        <div class="eyebrow" data-i18n="aboutEyebrow">مين أنا</div>
+        <h2 data-i18n="aboutTitle">مصمم جرافيك بيحب البرمجة.</h2>
+        <p data-i18n="aboutDesc"></p>
+      </div>
+      <div class="grid2">
+        <div class="box"><div class="ico" aria-hidden="true">⚙</div><h3 data-i18n="b1t"></h3><p data-i18n="b1d"></p><p class="quote" data-i18n="b1quote"></p></div>
+        <div class="box"><div class="ico" aria-hidden="true">✦</div><h3 data-i18n="b2t"></h3><p data-i18n="b2d"></p></div>
+        <div class="box"><div class="ico" aria-hidden="true">◎</div><h3 data-i18n="b3t"></h3><p data-i18n="b3d"></p></div>
+        <div class="box"><div class="ico" aria-hidden="true">▣</div><h3 data-i18n="b4t"></h3><p data-i18n="b4d"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <div class="sh">
+        <div class="eyebrow" data-i18n="skillsEyebrow"></div>
+        <h2 data-i18n="skillsTitle"></h2>
+        <p data-i18n="skillsDesc"></p>
+      </div>
+      <div class="sk">
+        <div class="box"><h3 data-i18n="sg1"></h3><span class="sub2">Visual Design &amp; Branding</span>
+          <div class="chips"><span class="chip">Logo Design</span><span class="chip">Brand Identity</span><span class="chip">Business Cards</span><span class="chip">Graphic Design</span></div></div>
+        <div class="box"><h3 data-i18n="sg2"></h3><span class="sub2">Web Development</span>
+          <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">React</span><span class="chip">Next.js</span><span class="chip">GSAP</span></div></div>
+        <div class="box"><h3 data-i18n="sg4"></h3><span class="sub2">Tools &amp; Technologies</span>
+          <div class="chips"><span class="chip">Photoshop</span><span class="chip">Illustrator</span><span class="chip">Alight Motion</span><span class="chip">CapCut</span><span class="chip">VN</span><span class="chip">KineMaster Premium</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="sh">
+        <div class="eyebrow" data-i18n="projEyebrow"></div>
+        <h2 data-i18n="projTitle"></h2>
+        <p data-i18n="projDesc"></p>
+      </div>
+      <div class="promo" id="promo"></div>
+      <div class="filters" id="filters" role="group" aria-label="Filters"></div>
+      <div class="pg" id="pg" aria-live="polite"><p class="empty" data-i18n="loading">بنحمّل الأعمال…</p></div>
+      <noscript><p class="empty"><a href="https://wa.me/201025857442">WhatsApp</a></p></noscript>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="box contact">
+        <h2 data-i18n="contactEyebrow">لنبدأ مشروعك</h2>
+        <div class="cbtns">
+          <a class="cb wa" href="https://wa.me/201025857442" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.48A11.78 11.78 0 0 0 12.11 0C5.6 0 .3 5.3.3 11.81c0 2.08.54 4.1 1.57 5.88L.2 24l6.46-1.69a11.8 11.8 0 0 0 5.45 1.39h.01c6.51 0 11.8-5.3 11.8-11.81 0-3.15-1.23-6.11-3.4-8.41ZM12.12 21.72h-.01a9.8 9.8 0 0 1-5-1.37l-.36-.21-3.83 1 1.02-3.73-.23-.38a9.77 9.77 0 0 1-1.5-5.22C2.21 6.41 6.65 1.97 12.11 1.97c2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.02c0 5.46-4.44 9.9-9.9 9.9Z" fill="currentColor"/><path d="M17.56 14.79c-.3-.15-1.78-.88-2.05-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.95 1.18-.17.2-.35.23-.65.08-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.18-.3-.02-.46.13-.61.14-.14.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.64-.93-2.25-.24-.59-.49-.51-.68-.52h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.24 5.14 4.55.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.44.25-.7.25-1.3.18-1.44-.08-.13-.28-.2-.58-.35Z" fill="currentColor"/></svg><span data-i18n="whatsappBtn">واتساب</span></a>
+          <a class="cb" href="https://www.linkedin.com/in/eng-abdelrahman-elshewihi-4a058239b?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0ZM.5 8h4.8v15H.5V8Zm7.8 0h4.6v2.05h.07c.64-1.2 2.2-2.45 4.53-2.45 4.84 0 5.73 3.19 5.73 7.34V23h-4.8v-7.16c0-1.71-.03-3.91-2.39-3.91-2.39 0-2.76 1.87-2.76 3.79V23H8.3V8Z"/></svg><span data-i18n="linkedinBtn">LinkedIn</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="#main" class="logo"><span class="dot"></span> Abdelrahman Walid Elshewihi</a>
+    <div class="fl"><a href="https://wa.me/201025857442" target="_blank" rel="noopener">WhatsApp</a><a href="#about" data-i18n="navAbout">نبذة</a><a href="#projects" data-i18n="navProjects">الأعمال</a></div>
+    <small data-i18n="footNote"></small>
+  </div>
+</footer>
+
+<div class="ov" id="ov">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+    <button class="x" id="mx" type="button" data-i18n-aria="close" aria-label="Close">✕</button>
+    <div class="mm" id="mm"></div>
+    <div class="mb">
+      <div class="cat" id="mC"></div>
+      <h3 id="mT"></h3>
+      <p id="mD"></p>
+      <div class="tech" id="mTech"></div>
+      <div class="blk" id="mPB"><h4 data-i18n="modalProblem"></h4><p id="mP"></p></div>
+      <div class="blk" id="mDB"><h4 data-i18n="modalDid"></h4><p id="mDid"></p></div>
+      <a class="btn visit" id="mV" href="#" target="_blank" rel="noopener" data-i18n="visitSite">زيارة الموقع ↗</a>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var D={"ar": {"skip": "تخطي إلى المحتوى", "introSkip": "اضغط أي مكان للمتابعة", "navAbout": "نبذة", "navSkills": "المهارات", "navProjects": "الأعمال", "navContact": "تواصل", "navCta": "لنبدأ", "heroTitle1": "طالب في كلية الهندسة،", "heroTitle2": "مصمم جرافيك وبيحب البرمجة.", "heroSub": "ببني تجارب رقمية تجمع بين التفكير الهندسي، التصميم، والبرمجة — من الفكرة لحد تنفيذ يخدم هدفك.", "heroCta1": "شوف الأعمال", "heroCta2": "تواصل واتساب", "availTag": "متاح لمشاريع جديدة", "scroll": "اسكرول", "aboutEyebrow": "مين أنا", "aboutTitle": "البشمهندس عـبـدالرحـمـٰن وليد", "aboutDesc": "ببدأ كل مشروع بفهم الهدف والتحدّي الحقيقي، وبعدها بختار أبسط حل يحقق نتيجة واضحة. عندي خبرة تتجاوز 5 سنوات في تحرير الفيديو، وبشتغل على تطوير مهاراتي في بناء المواقع وتجربة المستخدم؛ وده بيساعدني أجمع بين الذوق البصري والتفكير المنظّم عشان أقدّم شغل عملي، مش مجرد شكل حلو.", "b1t": "هندسة البرمجيات", "b1d": "بحب البرمجة وبشتغل على تحويل الأفكار لحلول رقمية واضحة وشغالة.", "b1quote": "\"الكود الجميل هو اللي بيشتغل صح، مش بس اللي شكله حلو.\"", "b2t": "تصميم جرافيك", "b2d": "لوجوهات، كروت شخصية، وهويات بصرية كاملة — وكمان مونتاج فيديو، موشن جرافيك، وتعليق صوتي باللغة العربية.", "b3t": "حل المشكلات", "b3d": "بافكر في المشكلة الأساسية قبل الحل — عشان النتيجة تكون مفيدة فعلاً.", "b4t": "بشتغل دلوقتي على", "b4d": "تطوير مهاراتي في البرمجة والتصميم، وبناء تجارب رقمية مختلفة.", "skillsEyebrow": "المهارات والخبرات", "skillsTitle": "مهارات بتتوسع باستمرار", "skillsDesc": "من الهوية البصرية والتصميم، لحد تطوير المواقع والبرمجة.", "sg1": "التصميم والهوية البصرية", "sg2": "تطوير الويب", "sg4": "الأدوات والتقنيات", "projEyebrow": "الأعمال", "projTitle": "أعمال أنجزت بعناية", "projDesc": "اضغط على أي مشروع لعرض التفاصيل كاملة، وعلى الكمبيوتر هتلاقي تفاعلات إضافية.", "filterAll": "الكل", "filterLogo": "لوجوهات", "filterCard": "كروت شخصية", "filterWebsite": "مواقع", "filterVideo": "مونتاج", "filterApp": "تطبيقات", "filterVoice": "فويس أوفر", "projValue": "القيمة التقديرية", "viewLabel": "عرض", "openLabel": "فتح", "contactEyebrow": "لنبدأ مشروعك", "whatsappBtn": "واتساب", "linkedinBtn": "LinkedIn", "footNote": "صُمم وبُني يدويًا — 2026. أول مشروع في الـPortfolio هو الـPortfolio نفسه.", "modalProblem": "التحدي", "modalDid": "الحل والتنفيذ", "modalValue": "القيمة التقديرية", "watchOnYoutube": "شاهد الفيديو على يوتيوب ↗", "visitSite": "زيارة الموقع ↗", "appUnavailable": "التحميل غير متاح حالياً — اطلب التطبيق على واتساب ↗", "modePro": "تفاعلية", "modeProTip": "التجربة التفاعلية: أنيميشن وتفاصيل أكتر", "autoNote": "اخترنا لك التجربة السلسة عشان الموقع يفتح أسرع على جهازك.", "goPro": "التجربة التفاعلية", "close": "إغلاق", "loading": "بنحمّل الأعمال…", "loadErr": "مقدرناش نحمّل الأعمال دلوقتي، جرّب تحدّث الصفحة.", "play": "تشغيل الفيديو"}, "en": {"skip": "Skip to content", "introSkip": "Tap anywhere to continue", "navAbout": "About", "navSkills": "Skills", "navProjects": "Work", "navContact": "Contact", "navCta": "Let's talk", "heroTitle1": "Engineering student,", "heroTitle2": "Graphic designer who loves programming.", "heroSub": "I build digital experiences that bring engineering thinking, design, and development together — from the first idea to a purposeful result.", "heroCta1": "View Work", "heroCta2": "Message on WhatsApp", "availTag": "Available for new projects", "scroll": "Scroll", "aboutEyebrow": "About", "aboutTitle": "Eng. Abdelrahman Walid", "aboutDesc": "I start every project by understanding its real goal and challenge, then choose a clear solution built around that purpose. With 5+ years of video-editing experience and a growing focus on web development and user experience, I bring visual craft and structured thinking together to create work that is useful — not just attractive.", "b1t": "Software Engineering", "b1d": "I like understanding what I build and turning ideas into clear, working solutions.", "b1quote": "\"Beautiful code is code that works right, not just code that looks nice.\"", "b2t": "Creative Work", "b2d": "Logo design, business cards, and full brand identities — plus video editing, motion graphics, and Arabic voice over.", "b3t": "Problem Solving", "b3d": "I think about the root problem before the solution — so the result is actually useful.", "b4t": "Currently working on", "b4d": "Improving my programming and design skills, and building digital experiences.", "skillsEyebrow": "Skills & Expertise", "skillsTitle": "Skills that keep expanding", "skillsDesc": "From visual identity and design, to web development and programming.", "sg1": "Visual Design", "sg2": "Web Development", "sg4": "Tools & Technologies", "projEyebrow": "Work", "projTitle": "Projects crafted with care", "projDesc": "Click any project for the full details, with extra interactions on desktop.", "filterAll": "All", "filterLogo": "Logos", "filterCard": "Business Cards", "filterWebsite": "Websites", "filterVideo": "Video Editing", "filterApp": "Apps", "filterVoice": "Voice Over", "projValue": "Est. value", "viewLabel": "VIEW", "openLabel": "OPEN", "contactEyebrow": "Start your project", "whatsappBtn": "WhatsApp", "linkedinBtn": "LinkedIn", "footNote": "Designed & built by hand — 2026. This portfolio is itself project #1.", "modalProblem": "The challenge", "modalDid": "Solution & Execution", "modalValue": "Est. value", "watchOnYoutube": "Watch on YouTube ↗", "visitSite": "Visit the website ↗", "appUnavailable": "Download is unavailable right now — request the app on WhatsApp ↗", "modePro": "Interactive", "modeProTip": "Interactive experience: animations and extra detail", "autoNote": "We picked the smooth experience so the site opens faster on your device.", "goPro": "Interactive experience", "close": "Close", "loading": "Loading projects…", "loadErr": "Couldn't load the projects, please refresh the page.", "play": "Play video"}};
+var PROMO={"active": false, "percent": 60, "label": {"ar": "🎒 خصم %60 بمناسبة العودة المدرسية — لفترة محدودة", "en": "🎒 60% Off — Back to School Offer, Limited Time"}};
+var doc=document,root=doc.documentElement,LANG="ar",P=[],F="all",last=null;
+try{var sv=localStorage.getItem("lang");if(sv&&D[sv])LANG=sv}catch(e){}
+function $(s){return doc.querySelector(s)}
+function $$(s){return doc.querySelectorAll(s)}
+function t(k){return (D[LANG]&&D[LANG][k])||D.ar[k]||k}
+function L(v){return v?(v[LANG]||v.ar||v.en||""):""}
+function el(tag,cls,txt){var e=doc.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function thumb(p){return p.image||(p.video?"https://img.youtube.com/vi/"+p.video+"/hqdefault.jpg":"")}
+function disc(p){
+  if(!PROMO.active||!p.price||!p.price.value)return null;
+  var o=parseFloat(String(p.price.value).replace(/,/g,""));
+  if(isNaN(o))return null;
+  return{o:o,d:Math.round(o*(1-PROMO.percent/100)),c:p.price.currency};
+}
+function price(p){
+  var w=el("span","price"),d=disc(p);
+  if(p.priceText){w.textContent=L(p.priceText);return w}
+  w.setAttribute("dir","ltr");
+  if(d){w.appendChild(el("s","was",d.o));w.appendChild(el("b","now",d.d));w.appendChild(doc.createTextNode(" "+d.c))}
+  else if(p.price){w.textContent=p.price.value+" "+p.price.currency}
+  return w;
+}
+function hideImg(){this.style.display="none"}
+function playIcon(){var s=el("span","play");s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';return s}
+
+/* language */
+function applyLang(){
+  root.lang=LANG;root.dir=LANG==="ar"?"rtl":"ltr";
+  var n=$$("[data-i18n]"),i,k;
+  for(i=0;i<n.length;i++){k=n[i].getAttribute("data-i18n");if(D[LANG][k]!=null)n[i].textContent=D[LANG][k]}
+  n=$$("[data-i18n-aria]");for(i=0;i<n.length;i++)n[i].setAttribute("aria-label",t(n[i].getAttribute("data-i18n-aria")));
+  n=$$("[data-i18n-title]");for(i=0;i<n.length;i++)n[i].setAttribute("title",t(n[i].getAttribute("data-i18n-title")));
+  $("#lang").textContent=LANG==="ar"?"EN":"AR";
+  var pr=$("#promo");
+  if(PROMO.active){pr.textContent=PROMO.label[LANG]||PROMO.label.ar;pr.className="promo on"}else pr.className="promo";
+  if(P.length){renderFilters();renderGrid()}
+}
+
+/* projects */
+var TAGS=["logo","card","website","video","app","voice"],TK={logo:"filterLogo",card:"filterCard",website:"filterWebsite",video:"filterVideo",app:"filterApp",voice:"filterVoice"};
+function has(tag){for(var i=0;i<P.length;i++){if((P[i].tags||[]).indexOf(tag)>-1)return true}return false}
+function renderFilters(){
+  var f=$("#filters");f.innerHTML="";
+  var list=["all"];for(var i=0;i<TAGS.length;i++)if(has(TAGS[i]))list.push(TAGS[i]);
+  if(list.indexOf(F)<0)F="all";
+  if(list.length<3){return}
+  list.forEach(function(tag){
+    var b=el("button","fb",t(tag==="all"?"filterAll":TK[tag]));b.type="button";
+    b.setAttribute("aria-pressed",tag===F?"true":"false");
+    b.onclick=function(){F=tag;renderFilters();renderGrid()};
+    f.appendChild(b);
+  });
+}
+function card(p){
+  var a=el("article","card"+(p.featured?" feat":"")),m=el("div","media"),im=el("img");
+  im.src=thumb(p);im.alt="";im.loading="lazy";im.decoding="async";im.onerror=hideImg;m.appendChild(im);
+  if(p.video||p.audio)m.appendChild(playIcon());
+  var b=el("div","body"),h=el("h3"),hit=el("button","hit",L(p.title));hit.type="button";
+  h.appendChild(hit);
+  b.appendChild(el("div","cat",L(p.category)));b.appendChild(h);b.appendChild(el("p","dsc",L(p.desc)));
+  a.appendChild(m);a.appendChild(b);
+  hit.onclick=function(){openM(p,hit)};
+  return a;
+}
+function renderGrid(){
+  var g=$("#pg"),i,items=[];g.innerHTML="";
+  for(i=0;i<P.length;i++)if(F==="all"||(P[i].tags||[]).indexOf(F)>-1)items.push(P[i]);
+  var fr=doc.createDocumentFragment();
+  for(i=0;i<items.length;i++)fr.appendChild(card(items[i]));
+  g.appendChild(fr);
+}
+function load(){
+  var ok=function(d){P=Array.isArray(d)?d:(d&&d.items)||[];renderFilters();renderGrid()};
+  var bad=function(){var g=$("#pg");g.innerHTML="";g.appendChild(el("p","empty",t("loadErr")))};
+  if(window.fetch){
+    fetch("data/projects.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(ok).catch(bad);
+  }else{
+    var x=new XMLHttpRequest();x.open("GET","data/projects.json");
+    x.onload=function(){try{ok(JSON.parse(x.responseText))}catch(e){bad()}};x.onerror=bad;x.send();
+  }
+}
+
+/* modal */
+function facade(p){
+  var w=el("div","vw"+(p.videoVertical?" v":"")),b=el("button","vid"),i=el("img");
+  b.type="button";b.setAttribute("aria-label",t("play"));
+  i.src=thumb(p);i.alt="";i.onerror=hideImg;b.appendChild(i);b.appendChild(playIcon());
+  b.onclick=function(){
+    var f=el("iframe","vid");
+    f.src="https://www.youtube.com/embed/"+p.video+"?rel=0&autoplay=1";
+    f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
+    f.setAttribute("allowfullscreen","");f.title=L(p.title);
+    w.replaceChild(f,b);
+  };
+  w.appendChild(b);return w;
+}
+function openM(p,opener){
+  last=opener;
+  var m=$("#mm");m.innerHTML="";m.className=p.video?"mm hasv":"mm";
+  if(p.video)m.appendChild(facade(p));
+  else if(p.image){var i=el("img");i.src=p.image;i.alt=L(p.title);m.appendChild(i)}
+  if(p.audio){var au=el("audio");au.controls=true;au.preload="none";au.src=p.audio;m.appendChild(au)}
+  $("#mC").textContent=L(p.category);$("#mT").textContent=L(p.title);$("#mD").textContent=L(p.desc);
+  $("#mP").textContent=L(p.problem);$("#mDid").textContent=L(p.did);
+  $("#mPB").style.display=p.problem?"":"none";$("#mDB").style.display=p.did?"":"none";
+  var tc=$("#mTech");tc.innerHTML="";(p.tech||[]).forEach(function(x){tc.appendChild(el("span",null,x))});
+  var v=$("#mV");
+  if(p.link){
+    v.href=p.link;v.className="btn visit on";
+    if(p.linkLabel){v.removeAttribute("data-i18n");v.textContent=L(p.linkLabel)}else{v.setAttribute("data-i18n","visitSite");v.textContent=t("visitSite")}
+    if(p.linkDownload){v.setAttribute("download","");v.removeAttribute("target")}else{v.removeAttribute("download");v.setAttribute("target","_blank")}
+    if(p.linkDownload&&window.fetch&&window.URL&&new URL(p.link,location.href).origin===location.origin){
+      fetch(p.link,{method:"HEAD",cache:"no-store"}).then(function(r){if(!r.ok)throw 0}).catch(function(){
+        if(v.getAttribute("href")!==p.link)return;
+        v.removeAttribute("download");v.setAttribute("target","_blank");v.removeAttribute("data-i18n");
+        v.href="https://wa.me/201025857442?text="+encodeURIComponent(L(p.title));v.textContent=t("appUnavailable");
+      });
+    }
+  }else{v.removeAttribute("href");v.className="btn visit"}
+  $("#ov").className="ov open";doc.body.style.overflow="hidden";
+  $("#mx").focus();
+}
+function closeM(){
+  if(!/open/.test($("#ov").className))return;
+  $("#ov").className="ov";$("#mm").innerHTML="";doc.body.style.overflow="";
+  if(last&&last.focus)last.focus();
+}
+$("#mx").onclick=closeM;
+$("#ov").onclick=function(e){if(e.target===this)closeM()};
+doc.addEventListener("keydown",function(e){
+  if(!/open/.test($("#ov").className))return;
+  if(e.key==="Escape"||e.keyCode===27){closeM();return}
+  if(e.key==="Tab"||e.keyCode===9){
+    var f=$$(".modal button,.modal a.on,.modal audio,.modal iframe");
+    if(!f.length)return;
+    var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&doc.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&doc.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
+
+/* controls */
+$("#lang").onclick=function(){
+  LANG=LANG==="ar"?"en":"ar";
+  try{localStorage.setItem("lang",LANG)}catch(e){}
+  closeM();applyLang();
+};
+$("#toPro").onclick=$("#noteGo").onclick=function(){try{localStorage.setItem("mode","pro")}catch(e){}};
+if(/[?&]auto=1/.test(location.search)){
+  var dismissed=false;try{dismissed=sessionStorage.getItem("noteX")==="1"}catch(e){}
+  if(!dismissed)$("#note").className="note show";
+}
+$("#noteX").onclick=function(){$("#note").className="note";try{sessionStorage.setItem("noteX","1")}catch(e){}};
+
+applyLang();
+load();
+})();
+</script>
+</body>
+</html>

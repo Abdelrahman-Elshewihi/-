@@ -2,6 +2,18 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<script>
+/* v25: routes to the Smooth side (lite.html) on weak devices or if the visitor chose it. Runs before any heavy asset loads. */
+(function(){try{
+var m=localStorage.getItem("mode");
+if(m==="pro")return;
+if(m==="lite"){location.replace("lite.html");return}
+var c=navigator.connection||{},mem=navigator.deviceMemory,cores=navigator.hardwareConcurrency;
+var slow=c.saveData||/(^|-)2g$/.test(c.effectiveType||"");
+var weak=slow||(mem&&mem<=2)||(cores&&cores<=2&&mem&&mem<=4);
+if(weak)location.replace("lite.html?auto=1");
+}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="nvR3E2ON1Q-37O62-3Mfu3flu0KNvl3IvWltUqOzDyI" />
 <title>عبدالرحمن بورتفوليو | المهندس عبدالرحمن وليد الشويحي – مصمم جرافيك ومونتير</title>
@@ -151,6 +163,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/glass.css">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -167,14 +182,7 @@
 <!-- CURSOR -->
 <div class="cursor-ring" aria-hidden="true"><span></span></div>
 
-<!-- INTRO -->
-<div id="intro" aria-hidden="true">
-  <div class="intro-mark">E</div>
-  <div class="intro-bar"><i id="introFill"></i></div>
-  <div class="intro-skip mono" id="introSkip" data-i18n="introSkip">اضغط أي مكان للمتابعة</div>
-</div>
-
-<!-- NAVBAR -->
+  <!-- NAVBAR -->
 <nav class="navbar" id="navbar">
   <a href="#main" class="nav-logo"><span class="dot"></span> Elshewihi</a>
   <div class="nav-links">
@@ -184,6 +192,7 @@
     <a href="#contact" data-i18n="navContact">تواصل</a>
   </div>
   <div class="nav-tools">
+    <a class="nav-btn nav-mode mono" id="liteSwitch" href="lite.html" title="Smooth" aria-label="Smooth" onclick="try{localStorage.setItem('mode','lite')}catch(e){}"><span aria-hidden="true">⚡</span><span class="lbl">Smooth</span></a>
     <button class="nav-btn" id="themeToggle" aria-label="Toggle theme" title="Dark / Light">◐</button>
     <button class="nav-btn" id="soundToggle" aria-label="Toggle sound" title="Sound">♪</button>
     <button class="nav-btn mono nav-lang" id="langToggle" aria-label="Language" title="Language">EN</button>
@@ -201,13 +210,8 @@
         <div class="eyebrow">عبدالرحمن بورتفوليو / 2026</div>
         <h1 class="hero-title" id="heroTitle">
           <span class="line"><span data-i18n="heroTitle1">طالب في كلية الهندسة،</span></span>
-          <span class="line"><span class="grad" data-i18n="heroTitle2">مصمم جرافيك وبحب البرمجة.</span></span>
+          <span class="line"><span class="grad" data-i18n="heroTitle2">مصمم جرافيك وبيحب البرمجة.</span></span>
         </h1>
-        <p class="hero-sub" data-i18n="heroSub">طالب في كلية الهندسة، بحب جدًا البرمجة وبحوّل الأفكار لتجارب رقمية متكاملة.</p>
-        <div class="hero-cta-row">
-          <a href="#projects" class="btn-primary"><span data-i18n="heroCta1">شوف الأعمال</span> <span aria-hidden="true">→</span></a>
-          <a href="https://wa.me/201025857442" target="_blank" rel="noopener" class="btn-ghost" data-i18n="heroCta2">تواصل واتساب</a>
-        </div>
       </div>
       <div class="hero-avatar-wrap">
         <div class="avatar-ring">
@@ -229,8 +233,8 @@
     <div class="container">
       <div class="section-head reveal">
         <div class="eyebrow" data-i18n="aboutEyebrow">مين أنا</div>
-        <h2 data-i18n="aboutTitle">مصمم جرافيك بيحب البرمجة.</h2>
-        <p data-i18n="aboutDesc">طالب في كلية الهندسة، بحب البرمجة وبحوّل الأفكار لتجارب رقمية متكاملة.</p>
+        <h2 data-i18n="aboutTitle">البشمهندس عـبـدالرحـمـٰن وليد</h2>
+        <p data-i18n="aboutDesc">بدرس في كلية الهندسة، مهتم بمجال تطوير المواقع وتجربة المستخدم، خبرة 5+ سنين في عالم الفيديو إيديتينج، وحالياً في طريقي لتعلم الموشن جرافيك. بسعى إني أحوّل مهاراتي لحلول لمشاكل موجودة بالفعل، وبحب أستعمل مهاراتي في شغلي، وهدفي في الأول والآخر إني أحلّ لك مشكلتك وأقدملك خدمة فريدة.</p>
       </div>
       <div class="bento">
         <div class="bento-card large reveal">
@@ -408,13 +412,6 @@
         <p id="modalDid"></p>
       </div>
       <a href="#" target="_blank" rel="noopener" class="modal-visit" id="modalVisit" data-i18n="visitSite">زيارة الموقع ↗</a>
-      <div class="modal-price">
-        <span id="modalValueLabel" class="mono modal-value-label"></span>
-        <span class="modal-price-row">
-          <b id="modalPrice"></b>
-          <span id="modalSaleBadge" class="sale-badge modal-sale-badge"></span>
-        </span>
-      </div>
     </div>
   </div>
 </div>
@@ -425,5 +422,6 @@
 <script src="js/main.js"></script>
 <!-- الشات بوت الذكي: زرار عايم + نافذة شات، الكود بتاعه كله في الملف ده لوحده -->
 <script src="js/chat-widget.js"></script>
+<script src="js/glass.js"></script>
 </body>
 </html>
