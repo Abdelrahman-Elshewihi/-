@@ -4,7 +4,10 @@
       "id": "ammar-doors",
       "featured": true,
       "image": "images/project1.jpg",
-      "tags": ["logo", "card"],
+      "tags": [
+        "logo",
+        "card"
+      ],
       "category": {
         "ar": "هوية بصرية",
         "en": "Brand Identity"
@@ -18,12 +21,12 @@
         "en": "Luxury logo & business card design for an armored-door company."
       },
       "problem": {
-        "ar": "الشركة كانت محتاجة هوية بصرية تعكس الفخامة والثقة قدام العملاء.",
-        "en": "The brand needed a visual identity that reflects luxury and trust."
+        "ar": "الشركة كانت محتاجة هوية بصرية تبعث الثقة والهيبة قدام العملاء، وفي نفس الوقت كان صاحبها بيواجه صعوبة في الوصول لشريحة أوسع من العملاء المحتملين بعيدًا عن السوشيال ميديا.",
+        "en": "The company needed a visual identity that conveys trust and prestige to clients, while its owner struggled to reach a wider audience of potential customers beyond social media."
       },
       "did": {
-        "ar": "صممت لوجو دائري فاخر بلمسة معدنية وذهبية، وكارت شخصي متكامل بخامات فاخرة وQR Code.",
-        "en": "Designed a luxury circular metallic-gold logo and a complete premium business card with QR code."
+        "ar": "صممت لوجو احترافي وفاخر يعبر عن طبيعة المهنة بدقة، وجهزت كارت شخصي متكامل يحمل بيانات التواصل، ودمجت فيه QR Code بيوصل العميل لصفحة الفيسبوك الرسمية للشركة بضغطة واحدة — عشان الكارت يشتغل كأداة تسويقية فعلية في أرض الواقع.",
+        "en": "I designed a professional, luxury logo that accurately reflects the nature of the business, and built a complete business card carrying his contact details with an embedded QR code linking directly to the company's official Facebook page — turning the card into a real offline marketing tool."
       },
       "tech": [
         "Illustrator",
@@ -31,7 +34,7 @@
         "Brand Identity"
       ],
       "price": {
-        "value": "100",
+        "value": "50",
         "currency": "USD"
       }
     },
@@ -39,7 +42,9 @@
       "id": "elite-nexus",
       "featured": false,
       "image": "images/project2.jpg",
-      "tags": ["logo"],
+      "tags": [
+        "logo"
+      ],
       "category": {
         "ar": "تصميم لوجو",
         "en": "Logo Design"
@@ -57,8 +62,8 @@
         "en": "A team was working on a highly complex project, and what made them succeed was uniting like a single heart — which is why the group took the name Elite Nexus as its identity."
       },
       "did": {
-        "ar": "صممت شعار نسر مجسم بتفاصيل معدنية دقيقة وتوازن بصري كامل.",
-        "en": "Designed a dimensional eagle emblem with fine metallic detail and full visual balance."
+        "ar": "استلهمت اسم الفريق نفسه من الفكرة اللي كانت وراء نجاح المشروع، وبنيت عليه تصميم نسر فخم بتفاصيل معدنية دقيقة، وبرزت شكل القلب في تكوين الشعار عشان يعكس الترابط القوي اللي جمع الفريق.",
+        "en": "I drew the team's name itself from the idea behind the project's success, and built on it a majestic eagle design with fine metallic detailing, highlighting a heart shape within the composition to reflect the strong bond that united the team."
       },
       "tech": [
         "Illustrator",
@@ -66,7 +71,7 @@
         "3D Render"
       ],
       "price": {
-        "value": "50",
+        "value": "20",
         "currency": "USD"
       }
     },
@@ -75,7 +80,9 @@
       "featured": false,
       "video": "SEZyahqN5nk",
       "videoVertical": true,
-      "tags": ["video"],
+      "tags": [
+        "video"
+      ],
       "category": {
         "ar": "مونتاج فيديو",
         "en": "Video Editing"
@@ -99,9 +106,160 @@
       "tech": [
         "Alight Motion"
       ],
+      "price": {
+        "value": "30",
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "typography-reel-02",
+      "featured": false,
+      "video": "joUdpxubrNs",
+      "videoVertical": true,
+      "tags": [
+        "video"
+      ],
+      "category": {
+        "ar": "مونتاج فيديو",
+        "en": "Video Editing"
+      },
+      "title": {
+        "ar": "فيديو تيبوجرافي — موشن جرافيك بسيط",
+        "en": "Typography Video — Simple Motion Graphics"
+      },
+      "desc": {
+        "ar": "فيديو موشن جرافيك بأسلوب التيبوجرافيا، بسيط وواضح، والكلمة فيه هي البطل.",
+        "en": "A simple typography-style motion graphics video where the words are the hero."
+      },
+      "problem": {
+        "ar": "الهدف كان تقديم فكرة قصيرة بشكل نظيف وسهل القراءة، من غير لقطات فيديو أو مؤثرات تشتّت المشاهد عن النص.",
+        "en": "The goal was to deliver a short idea in a clean, easy-to-read way, with no footage or effects distracting the viewer from the text."
+      },
+      "did": {
+        "ar": "حرّكت النصوص بأسلوب التيبوجرافيا بحركة بسيطة وإيقاع مريح للعين، وركّزت على وضوح الكلمات وسهولة قراءتها. وده فيديو مجاني قدّمته كنموذج لشغلي في المونتاج.",
+        "en": "I animated the text in a typography style with simple motion and an eye-friendly rhythm, focusing on clarity and readability. This is a free video, shared as a sample of my editing work."
+      },
+      "tech": [
+        "Motion Graphics",
+        "Typography"
+      ],
       "priceText": {
-        "ar": "تواصل معنا لمعرفة تفاصيل الباقات",
-        "en": "Contact us for package details"
+        "ar": "مجاني",
+        "en": "Free"
+      }
+    },
+    {
+      "id": "motion-sfx-reel-03",
+      "featured": false,
+      "video": "uZTrhc5Ashg",
+      "videoVertical": true,
+      "tags": [
+        "video"
+      ],
+      "category": {
+        "ar": "موشن جرافيك",
+        "en": "Motion Graphics"
+      },
+      "title": {
+        "ar": "فيديو موشن جرافيك — مؤثرات بصرية وصوتية",
+        "en": "Motion Graphics Video — Visual & Sound Effects"
+      },
+      "desc": {
+        "ar": "فيديو موشن جرافيك بسيط، فيه مؤثرات بصرية وصوتية بتدّي الفيديو حس.",
+        "en": "A simple motion graphics video with visual and sound effects that give it a feel."
+      },
+      "did": {
+        "ar": "اشتغلت عليه بالكامل في Alight Motion، وضفت مؤثرات بصرية وصوتية تدّي الفيديو حس.",
+        "en": "Built entirely in Alight Motion, with visual and sound effects added to give the video a feel."
+      },
+      "tech": [
+        "Alight Motion"
+      ],
+      "price": {
+        "value": "15",
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "pharmshelve",
+      "featured": false,
+      "image": "images/pharmacy-shelves-app.jpg",
+      "link": "downloads/Pharmacy_Shelves.apk",
+      "tags": [
+        "app"
+      ],
+      "category": {
+        "ar": "تطبيق أندرويد",
+        "en": "Android App"
+      },
+      "title": {
+        "ar": "أرفف الصيدلية — دليل مرئي لأرفف المخزون",
+        "en": "Pharmacy Shelves — A Visual Guide to Stock Shelves"
+      },
+      "desc": {
+        "ar": "تطبيق أندرويد مبسّط يحفظ صور أرفف المخزون وملاحظات كل رف، ليصل الصيدلي إلى موضع أي صنف في ثوانٍ ومن أي مكان.",
+        "en": "A streamlined Android app that keeps photos and notes for each stock shelf, so a pharmacist can locate any item in seconds, from anywhere."
+      },
+      "problem": {
+        "ar": "في الصيدليات، يُحفَظ المخزون الاحتياطي غالبًا في أرفف عالية ومغلقة، ويكون شخص واحد فقط هو المرجع في أماكن الأصناف. وكلما لزم التأكد من توفّر صنف، اضطر إلى إحضار سلّم والصعود إليه دون ضمان وجوده، فضلًا عن تعذّر الإجابة عن أي استفسار من الزملاء خارج ساعات العمل.",
+        "en": "In pharmacies, reserve stock is often kept on high, locked shelves, and a single person is the go-to reference for where each item sits. Every time availability must be confirmed, he has to fetch a ladder and climb with no guarantee the item is there — and colleagues' questions go unanswered outside working hours."
+      },
+      "did": {
+        "ar": "صمّمتُ وطوّرتُ تطبيقًا بسيطًا وسريع الاستخدام لأندرويد: سبعة أرفف، لكل رف صورته وملاحظته، وكل شيء يُحفظ تلقائيًا على الجهاز نفسه ويعمل من غير سيرفر. وبذلك يستطيع الصيدلي، وهو في منزله أو خارج دوامه، أن يفتح الرف ويحدد مكان الصنف بدقة ويردّ على زملائه فورًا — دون سلّم ودون عناء.",
+        "en": "I designed and built a simple, fast Android app: seven shelves, each with its own photo and note, all saved automatically on the device itself and working without a server. Even at home or off shift, the pharmacist can open a shelf, pinpoint an item's exact place, and answer colleagues instantly — no ladder, no hassle."
+      },
+      "tech": [
+        "Android App",
+        "Capacitor",
+        "JavaScript",
+        "Liquid Glass UI"
+      ],
+      "price": {
+        "value": "12.5",
+        "currency": "USD"
+      },
+      "linkDownload": true,
+      "linkLabel": {
+        "ar": "تحميل التطبيق (APK) ↓",
+        "en": "Download the app (APK) ↓"
+      }
+    },
+    {
+      "id": "dr-samah-pharmacy",
+      "featured": false,
+      "image": "images/project4.jpg",
+      "link": "https://dr-samah-basem-pharmacy.vercel.app/",
+      "tags": [
+        "website"
+      ],
+      "category": {
+        "ar": "موقع ويب",
+        "en": "Website"
+      },
+      "title": {
+        "ar": "صيدلية د. سماح باسم — صيدلية أونلاين بالأرفف",
+        "en": "Dr. Samah Basem Pharmacy — An Online Pharmacy with Virtual Shelves"
+      },
+      "desc": {
+        "ar": "موقع صيدلية في دمياط الجديدة: تتجوّل بين الأرفف، تضيف أصنافك في العربية، وتطلب عبر واتساب.",
+        "en": "A pharmacy website for New Damietta: walk through the shelves, add items to your cart, and order via WhatsApp."
+      },
+      "problem": {
+        "ar": "الصيدلية كانت محتاجة طريقة بسيطة تخلّي الزبون يختار أصنافه ويطلبها من بيته، من غير مكالمات كتير أو رسائل مبعثرة، مع توضيح مناطق التوصيل ومواعيد العمل.",
+        "en": "The pharmacy needed a simple way for customers to pick their items and order from home, without scattered calls and messages, while making delivery areas and working hours clear."
+      },
+      "did": {
+        "ar": "صمّمت وطوّرت موقعًا بتدخل فيه الصيدلية وتتجوّل بين الأرفف (رجالي، نسائي، مستحضرات، أدوية)، وتضيف اللي محتاجه في عربية التسوق، وتختار منطقة التوصيل، وبضغطة واحدة يتفتح شات واتساب فيه كل الطلب جاهز للإرسال.",
+        "en": "I designed and built a site where you walk into the pharmacy and browse shelves (men's, women's, cosmetics, medicines), add what you need to a shopping cart, choose your delivery area, and with one tap a WhatsApp chat opens with the full order ready to send."
+      },
+      "tech": [
+        "Web Development",
+        "WhatsApp Ordering",
+        "Vercel"
+      ],
+      "priceText": {
+        "ar": "تواصل معنا لمعرفة التفاصيل",
+        "en": "Contact us for details"
       }
     }
   ]
