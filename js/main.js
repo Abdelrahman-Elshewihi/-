@@ -358,10 +358,35 @@ document.querySelectorAll("a, button, .proj-card, .chip, .bento-card").forEach(e
    Desktop: hide the native pointer and keep only the interactive ring.
 ===================================================== */
 const isTouch = window.matchMedia("(hover:none), (pointer:coarse)").matches;
+const cursorToggle = document.getElementById("cursorToggle");
+const ring = document.querySelector(".cursor-ring");
+const CURSOR_KEY = "portfolio-cursor";
+function applyCursorMode(mode){
+  const custom = mode === "custom" && !isTouch;
+  document.body.classList.toggle("no-cursor", !custom);
+  document.body.classList.toggle("classic-cursor", !custom);
+  if(cursorToggle){
+    cursorToggle.setAttribute("aria-pressed", String(custom));
+    cursorToggle.title = custom ? "تعطيل المؤشر الدائري" : "تفعيل المؤشر الدائري";
+    cursorToggle.setAttribute("aria-label", custom ? "تعطيل المؤشر الدائري واستخدام المؤشر التقليدي" : "تفعيل المؤشر الدائري");
+    cursorToggle.innerHTML = custom ? '<span aria-hidden="true">◎</span>' : '<span aria-hidden="true">↖</span>';
+  }
+  try{ localStorage.setItem(CURSOR_KEY, custom ? "custom" : "classic"); }catch(e){}
+}
+let savedCursor = "custom";
+try{ savedCursor = localStorage.getItem(CURSOR_KEY) || "custom"; }catch(e){}
+applyCursorMode(savedCursor);
+if(cursorToggle){
+  cursorToggle.addEventListener("click", ()=>{
+    const active = !document.body.classList.contains("no-cursor");
+    applyCursorMode(active ? "classic" : "custom");
+  });
+}
 if(isTouch){
   document.body.classList.add("no-cursor");
-}else{
-  const ring = document.querySelector(".cursor-ring");
+}else if(!document.body.classList.contains("no-cursor")){
+
+  if(!ring) return;
   let mx = innerWidth / 2;
   let my = innerHeight / 2;
   let rx = mx;
@@ -453,15 +478,21 @@ if(!prefersReduced && window.Lenis){
   }
 }
 
-// navbar hide on scroll down
+// Floating navigation: remains visible in both scroll directions.
 (function navScroll(){
   const nav = document.getElementById("navbar");
-  let lastY = 0;
+  if(!nav) return;
+  nav.classList.remove("hide");
+  let ticking = false;
   window.addEventListener("scroll", ()=>{
-    const y = window.scrollY;
-    if(y > lastY && y > 120) nav.classList.add("hide"); else nav.classList.remove("hide");
-    lastY = y;
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(()=>{
+      nav.classList.toggle("scrolled", window.scrollY > 24);
+      ticking = false;
+    });
   }, {passive:true});
+  nav.classList.toggle("scrolled", window.scrollY > 24);
 })();
 
 // animated parallax background orbs
