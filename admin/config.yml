@@ -1,6 +1,9 @@
 backend:
-  name: git-gateway
+  name: github
+  repo: Abdelrahman-Elshewihi/elshewihi-site2
   branch: main
+  base_url: https://el-shewihi-eng.vercel.app
+  auth_endpoint: api/auth
 
 media_folder: "images"
 public_folder: "images"
@@ -34,6 +37,21 @@ collections:
           - { label: "صورة المشروع (اختياري لو فيه فيديو — هتتاخد صورة يوتيوب تلقائي)", name: "image", widget: "image", required: false }
           - { label: "كود فيديو يوتيوب (بس الكود، مش اللينك كامل)", name: "video", widget: "string", required: false }
           - { label: "الفيديو عمودي (Shorts)؟", name: "videoVertical", widget: "boolean", default: false, required: false }
+          - { label: "رابط المشروع الحي (اختياري)", name: "link", widget: "string", required: false }
+          - label: "نص زرار الرابط (اختياري — مثال: تحميل التطبيق). لو فاضي بيكتب: زيارة الموقع"
+            name: "linkLabel"
+            widget: "object"
+            required: false
+            fields:
+              - { label: "عربي", name: "ar", widget: "string", required: false }
+              - { label: "English", name: "en", widget: "string", required: false }
+          - { label: "الرابط ده ملف تحميل مباشر (زي APK)؟", name: "linkDownload", widget: "boolean", default: false, required: false }
+          - label: "ملف تسجيل صوتي (لمشاريع التعليق الصوتي — mp3)"
+            name: "audio"
+            widget: "file"
+            media_folder: "audio"
+            public_folder: "audio"
+            required: false
           - label: "التصنيف"
             name: "category"
             widget: "object"
