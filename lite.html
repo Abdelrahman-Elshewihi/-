@@ -28,8 +28,8 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(37,99,235,.55);outli
 .skip:focus{top:10px}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:20;background:rgba(244,247,251,.97);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.nav{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9000;width:max-content;max-width:calc(100vw - 16px);background:rgba(244,247,251,.88);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);border:1px solid rgba(37,99,235,.14);border-radius:999px;box-shadow:0 12px 34px rgba(15,23,42,.12)}
+.nav .wrap{display:flex;align-items:center;gap:10px;height:58px;padding-inline:12px}
 .logo{display:flex;align-items:center;gap:9px;font-weight:700;margin-inline-end:auto}
 .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#14b8a6)}
 .links{display:flex;gap:2px}
@@ -40,7 +40,7 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(37,99,235,.55);outli
 .pill.mode{background:var(--navy);border-color:var(--navy);color:#e8eefb}
 .pill.mode b{color:#e8c46a}
 .pill.mode:hover{background:#14203a;color:#fff}
-@media(max-width:700px){.links{display:none}}
+@media(max-width:700px){.links{display:none}.nav .wrap{height:52px;gap:6px;padding-inline:8px}.logo{font-size:14px}.pill{height:31px;padding:0 10px}}
 @media(max-width:430px){.pill.mode .lbl{display:none}.pill.mode{padding:0 11px}}
 
 /* notice */
@@ -181,6 +181,11 @@ footer small{display:block;width:100%;color:var(--faint);font-size:13px}
 .mpr{display:flex;align-items:center;gap:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+#liteCursorOrb{position:fixed;top:0;left:0;width:34px;height:34px;border:1px solid #2563eb;border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);display:none;box-shadow:0 0 0 5px rgba(37,99,235,.08)}
+body.lite-custom-cursor,body.lite-custom-cursor a,body.lite-custom-cursor button{cursor:none!important}
+body.lite-custom-cursor #liteCursorOrb{display:block}
+@media(hover:none),(pointer:coarse){#liteCursorToggle{display:none}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -198,6 +203,7 @@ footer small{display:block;width:100%;color:var(--faint);font-size:13px}
       <a href="#contact" data-i18n="navContact">تواصل</a>
     </div>
     <button class="pill" id="lang" type="button" aria-label="Language">EN</button>
+    <button class="pill" id="liteCursorToggle" type="button" aria-pressed="false" aria-label="تفعيل المؤشر الدائري" title="مؤشر دائري / تقليدي">◎</button>
     <a class="pill mode" id="toPro" href="index.html" data-i18n-title="modeProTip" title=""><b aria-hidden="true">✦</b><span class="lbl" data-i18n="modePro">Interactive</span></a>
   </div>
 </nav>
@@ -471,6 +477,20 @@ $("#noteX").onclick=function(){$("#note").className="note";try{sessionStorage.se
 
 applyLang();
 load();
+})();
+</script>
+<div id="liteCursorOrb" aria-hidden="true"></div>
+<script>
+(function(){
+ const btn=document.getElementById("liteCursorToggle"),orb=document.getElementById("liteCursorOrb");
+ if(!btn||!orb||matchMedia("(hover:none),(pointer:coarse)").matches)return;
+ let enabled=false;
+ try{enabled=localStorage.getItem("portfolio-cursor")==="custom"}catch(e){}
+ function set(v){enabled=v;document.body.classList.toggle("lite-custom-cursor",v);btn.setAttribute("aria-pressed",String(v));btn.textContent=v?"◎":"↖";btn.setAttribute("aria-label",v?"تعطيل المؤشر الدائري":"تفعيل المؤشر الدائري");try{localStorage.setItem("portfolio-cursor",v?"custom":"classic")}catch(e){}}
+ set(enabled);
+ btn.addEventListener("click",()=>set(!enabled));
+ let x=innerWidth/2,y=innerHeight/2,raf=false;
+ addEventListener("mousemove",e=>{x=e.clientX;y=e.clientY;if(!raf){raf=true;requestAnimationFrame(()=>{orb.style.left=x+"px";orb.style.top=y+"px";raf=false})}},{passive:true});
 })();
 </script>
 </body>
