@@ -141,3 +141,10 @@ vercel dev
 - لوحة التحكم (`/admin`) بقت تعرف حقلين `linkLabel` و`linkDownload`، فمش هيضيعوا لما تحفظ مشروع من اللوحة.
 - ملف `vercel.json` فيه هيدرز لمجلد `downloads/` بس (النوع الصحيح للـAPK + تحميل مباشر)، ومفيش فيه أي حاجة تانية.
 - للتأكد إن الـAPK منشور: افتح `/downloads/Pharmacy_Shelves.apk` على موقعك؛ لو التحميل بدأ يبقى تمام، ولو ظهرت 404 يبقى الملف مش داخل النشر الحالي.
+
+
+## Version 35 — Glass UI
+- Added reusable glass effect files: `css/glass.css` and `js/glass.js`.
+- Removed pointer/finger-following light completely; the glass highlight is static.
+- Added responsive sticky modal close button and optional Chromium refraction enhancement.
+- See `GLASS-UI-GUIDE.md` for reuse instructions.
