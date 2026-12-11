@@ -54,6 +54,9 @@
     const c = document.createElement("canvas");
     c.width = c.height = size;
     const ctx = c.getContext("2d");
+    // Canvas can be unavailable in constrained/privacy-hardened browser contexts.
+    // In that case keep the glass lens functional and fall back to magnification + CSS optics.
+    if (!ctx || typeof ctx.createImageData !== "function") return null;
     const img = ctx.createImageData(size, size);
     const d = img.data;
     for (let y = 0; y < size; y++) {
@@ -80,7 +83,12 @@
     const f = mk("filter", { id: "ln-lens-refraction", filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse",
       x: 0, y: 0, width: size, height: size, "color-interpolation-filters": "sRGB" });
     const map = mk("feImage", { x: 0, y: 0, width: size, height: size, preserveAspectRatio: "none", result: "map" });
-    map.setAttribute("href", buildLensMap(96));
+    const displacementMap = buildLensMap(96);
+    if (!displacementMap) {
+      lensScene.style.filter = "none";
+      return;
+    }
+    map.setAttribute("href", displacementMap);
     f.appendChild(map);
     const only = [
       "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0",
@@ -394,5 +402,8 @@
     clearTimeout(labelTimer); clearTimeout(settleTimer); clearTimeout(arriveTimer);
     if (ro) ro.disconnect();
     langObserver.disconnect();
+    if (window.refreshLiquidNavigation === scheduleMeasure) {
+      delete window.refreshLiquidNavigation;
+    }
   }, { once: true });
 })();

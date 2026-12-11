@@ -553,13 +553,26 @@ if(!prefersReduced && window.Lenis){
     });
   }
 
-  // gentle mouse-follow drift on top of the scroll transform
-  if(window.gsap){
-    gsap.ticker.add(()=>{
-      orbs.forEach(o=>{
-        gsap.set(o.el, { x: mx * o.driftX });
-      });
+  // Event-driven mouse drift: do not write transforms on every GSAP tick
+  // while the pointer is stationary. quickSetter preserves the ScrollTrigger Y transform.
+  if(window.gsap && typeof gsap.quickSetter === "function"){
+    const setters = orbs
+      .filter(o => o.el)
+      .map(o => ({ setX: gsap.quickSetter(o.el, "x", "px"), driftX: o.driftX }));
+    const pointerController = new AbortController();
+    const updateDrift = e => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      const nx = e.clientX / Math.max(1, innerWidth) - 0.5;
+      setters.forEach(item => item.setX(nx * item.driftX));
+    };
+    window.addEventListener("pointermove", updateDrift, {
+      passive: true,
+      signal: pointerController.signal
     });
+    window.addEventListener("pointerleave", () => {
+      setters.forEach(item => item.setX(0));
+    }, { passive: true, signal: pointerController.signal });
+    window.addEventListener("pagehide", () => pointerController.abort(), { once: true });
   }
 })();
 
