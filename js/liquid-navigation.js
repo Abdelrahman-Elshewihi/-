@@ -226,10 +226,20 @@
     const cx = lensSize / 2, cy = lensSize / 2;
     ghost.style.transform =
       `translate3d(${cx}px,${cy}px,0) scale(${MAGNIFY}) translate3d(${(-trackW / 2).toFixed(2)}px,${(-(current + lensSize / 2)).toFixed(2)}px,0)`;
-    // velocity deformation (directional squash/stretch) + highlight drift
-    const s = clamp(Math.abs(vel) / 1500, 0, 1);
-    lens.style.transform = s > .004 ? `scale(${(1 - s * .045).toFixed(3)},${(1 + s * .09).toFixed(3)})` : "";
-    lens.style.setProperty("--ln-drift", (clamp(vel / 1500, -1, 1) * 7).toFixed(2) + "px");
+    // Velocity-reactive liquid body: subtle axial stretch, counter-squash,
+    // moving specular highlight and a tiny optical parallax in the magnified scene.
+    const signed = clamp(vel / 1450, -1, 1);
+    const speed = Math.abs(signed);
+    const sx = 1 - speed * .055;
+    const sy = 1 + speed * .105;
+    lens.style.setProperty("--ln-sx", sx.toFixed(3));
+    lens.style.setProperty("--ln-sy", sy.toFixed(3));
+    lens.style.setProperty("--ln-drift", (signed * 9).toFixed(2) + "px");
+    lens.style.setProperty("--ln-drift-x", (Math.abs(signed) * 2.8).toFixed(2) + "px");
+    lens.style.setProperty("--ln-energy", (speed * .8).toFixed(3));
+    if (lensScene) {
+      lensScene.style.transform = `translate3d(${(signed * 1.2).toFixed(2)}px,${(-signed * 1.8).toFixed(2)}px,0) scale(${(1 + speed * .018).toFixed(3)})`;
+    }
   }
   function startLoop() {
     if (raf || dragging || ac.signal.aborted) return;
@@ -244,7 +254,7 @@
     if (reduced.matches) { current = target; vel = 0; }
     else {
       // critically-damped-ish spring, stiff enough to track scrolling closely
-      const k = 1100, c = 52;
+      const k = 760, c = 43;
       const a = k * (target - current) - c * vel;
       vel += a * dt;
       current += vel * dt;

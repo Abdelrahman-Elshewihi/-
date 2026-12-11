@@ -511,21 +511,47 @@ if(!prefersReduced && window.Lenis){
   window.portfolioLenis = null;
 }
 
-// Floating navigation: remains visible in both scroll directions.
+// Direction-aware floating navigation: hide on deliberate downward scroll,
+ // reveal immediately on upward intent, and keep visible near the page top.
 (function navScroll(){
   const nav = document.getElementById("navbar");
   if(!nav) return;
   nav.classList.remove("hide");
   let ticking = false;
+  let previousY = Math.max(0, window.scrollY || 0);
+  let accumulated = 0;
+  const threshold = 9;
+  const topGuard = 96;
   window.addEventListener("scroll", ()=>{
     if(ticking) return;
     ticking = true;
     requestAnimationFrame(()=>{
-      nav.classList.toggle("scrolled", window.scrollY > 24);
+      const y = Math.max(0, window.scrollY || 0);
+      const delta = y - previousY;
+      nav.classList.toggle("scrolled", y > 24);
+
+      // Ignore tiny trackpad jitter; reset accumulation when direction changes.
+      if (Math.abs(delta) > 1.5) {
+        const direction = Math.sign(delta);
+        if (navScroll.lastDirection !== direction) accumulated = 0;
+        accumulated += delta;
+        navScroll.lastDirection = direction;
+        if (y <= topGuard) {
+          nav.classList.remove("hide");
+          accumulated = 0;
+        } else if (accumulated > threshold) {
+          nav.classList.add("hide");
+          accumulated = 0;
+        } else if (accumulated < -threshold) {
+          nav.classList.remove("hide");
+          accumulated = 0;
+        }
+      }
+      previousY = y;
       ticking = false;
     });
   }, {passive:true});
-  nav.classList.toggle("scrolled", window.scrollY > 24);
+  nav.classList.toggle("scrolled", previousY > 24);
 })();
 
 // animated parallax background orbs
