@@ -386,9 +386,7 @@ if(cursorToggle){
 }
 if(isTouch){
   document.body.classList.add("no-cursor");
-}else if(!document.body.classList.contains("no-cursor")){
-
-  if(!ring) return;
+}else if(ring && !document.body.classList.contains("no-cursor")){
   let mx = innerWidth / 2;
   let my = innerHeight / 2;
   let rx = mx;
@@ -470,14 +468,47 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
 
 let lenis;
 if(!prefersReduced && window.Lenis){
-  lenis = new Lenis({ duration:1.05, easing:(t)=>1-Math.pow(1-t,3) });
-  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
-  requestAnimationFrame(raf);
-  if(window.ScrollTrigger){
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
+  lenis = new Lenis({
+    duration: 0.9,
+    easing: t => 1 - Math.pow(1 - t, 3),
+    smoothWheel: true,
+    syncTouch: false
+  });
+
+  // Expose the single shared instance to the section navigator.
+  // The navigator must never create a second scroll engine.
+  window.portfolioLenis = lenis;
+
+  if(window.gsap && window.gsap.ticker){
+    if(window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
+
+    // One animation clock only: GSAP ticker drives Lenis.
+    const updateLenis = time => lenis.raf(time * 1000);
+    gsap.ticker.add(updateLenis);
     gsap.ticker.lagSmoothing(0);
+
+    window.addEventListener("pagehide", () => {
+      gsap.ticker.remove(updateLenis);
+      lenis.destroy();
+      if(window.portfolioLenis === lenis) delete window.portfolioLenis;
+    }, { once: true });
+  } else {
+    let lenisRaf = 0;
+    const updateLenis = time => {
+      if(!lenis) return;
+      lenis.raf(time);
+      lenisRaf = requestAnimationFrame(updateLenis);
+    };
+    lenisRaf = requestAnimationFrame(updateLenis);
+
+    window.addEventListener("pagehide", () => {
+      cancelAnimationFrame(lenisRaf);
+      lenis.destroy();
+      if(window.portfolioLenis === lenis) delete window.portfolioLenis;
+    }, { once: true });
   }
+} else {
+  window.portfolioLenis = null;
 }
 
 // Floating navigation: remains visible in both scroll directions.

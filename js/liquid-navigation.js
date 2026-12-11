@@ -1,383 +1,398 @@
 /* =========================================================
-   ELSHEWIHI — Liquid Navigation v39
-   Small-footprint, two-way scroll navigation.
-   - Direct 1:1 pointer tracking while dragging
-   - Spring-follow only when not directly manipulated
-   - Uses the existing Lenis instance when available
-   - Accessible links + keyboard slider fallback
+   ELSHEWIHI v40-final — Refractive Liquid Glass Navigation
+   ---------------------------------------------------------
+   * The lens is a real optical simulation, not a styled circle:
+     - A "ghost" copy of the rail lives inside the lens, aligned 1:1 with the
+       real rail and magnified (CSS transform, GPU-composited).
+     - An SVG feDisplacementMap driven by a procedurally generated radial
+       lens map bends that magnified content toward the rim (barrel/bubble
+       refraction). R, G and B are displaced with slightly different strengths
+       and re-combined => genuine chromatic aberration at the edges.
+   * Direct 1:1 pointer drag. Spring physics only for autonomous motion.
+   * One rAF loop, started on demand, idle when settled. No layout reads
+     inside the frame loop (geometry is cached by measure()).
+   * Reuses window.portfolioLenis when present (never creates its own).
+   * Everything is removed via one AbortController on pagehide.
 ========================================================= */
-(function () {
+(() => {
   "use strict";
-
   const root = document.querySelector("[data-liquid-navigation]");
-  if (!root) return;
+  if (!root || root.dataset.lnInit) return;
+  root.dataset.lnInit = "1";
 
   const track = root.querySelector(".liquid-nav__track");
   const thumb = root.querySelector(".liquid-nav__thumb");
-  const drop = root.querySelector(".liquid-nav__drop");
-  const ripple = root.querySelector(".liquid-nav__ripple");
-  const links = Array.from(root.querySelectorAll(".liquid-nav__link"));
-  const sections = links.map(link => {
-    const id = (link.getAttribute("href") || "").slice(1);
-    return id ? document.getElementById(id) : null;
-  });
-
-  if (!track || !thumb || !drop || !links.length || sections.some(section => !section)) {
+  const lens = root.querySelector(".liquid-nav__lens");
+  const lensScene = root.querySelector(".liquid-nav__lens-scene");
+  const itemsList = root.querySelector(".liquid-nav__items");
+  const defs = root.querySelector(".liquid-nav__filter-defs");
+  const links = [...root.querySelectorAll(".liquid-nav__items .liquid-nav__link")];
+  const sections = links.map(a => document.getElementById((a.getAttribute("href") || "").slice(1)));
+  if (!track || !thumb || !lens || !lensScene || !itemsList || !links.length || sections.some(s => !s)) {
     root.hidden = true;
     return;
   }
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-  const scrollY = () => window.scrollY || window.pageYOffset || 0;
-  const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const prefersReduced = () => reducedMotion.matches;
+  const ac = new AbortController();
+  const sig = { signal: ac.signal };
+  const sigPassive = { signal: ac.signal, passive: true };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pageY = () => window.scrollY || window.pageYOffset || 0;
+  const lenis = () => (window.portfolioLenis && typeof window.portfolioLenis.scrollTo === "function") ? window.portfolioLenis : null;
+  const lang = () => document.documentElement.lang === "en" ? "en" : "ar";
 
-  let anchors = [];
-  let range = 1;
-  let thumbHeight = 52;
-  let current = 0;
-  let target = 0;
-  let velocity = 0;
-  let raf = 0;
-  let lastTime = 0;
-  let dragging = false;
-  let pointerId = null;
-  let pointerOrigin = 0;
-  let thumbOrigin = 0;
-  let lastPointerY = 0;
-  let lastPointerTime = 0;
-  let activeIndex = -1;
-  let labelTimer = 0;
-  let arrivalRaf = 0;
-  let resizeObserver = null;
-  let destroyed = false;
+  /* ---------- optics ---------- */
+  const MAGNIFY = 1.42;          // optical zoom of the rail content under the lens
+  const REFRACT = 30;            // displacement strength (px at the very rim ≈ REFRACT/2)
+  const CA = [0.93, 1, 1.12];     // per-channel dispersion (R,G,B) -> chromatic aberration
+  let ghost = null, ghostItemsEls = [], filterNodes = null;
 
-  function getLenis() {
-    return window.portfolioLenis && typeof window.portfolioLenis.scrollTo === "function"
-      ? window.portfolioLenis : null;
-  }
-
-  function renderPosition() {
-    thumb.style.transform = `translate3d(-50%, ${current.toFixed(2)}px, 0)`;
-    const pct = Math.round((current / Math.max(1, range)) * 100);
-    thumb.setAttribute("aria-valuenow", String(clamp(pct, 0, 100)));
-    const label = links[Math.max(0, activeIndex)]?.querySelector(".liquid-nav__label")?.textContent || "";
-    thumb.setAttribute("aria-valuetext", label ? `${label}, ${pct}%` : `${pct}%`);
-    if (ripple) ripple.style.top = `${current + thumbHeight / 2}px`;
-  }
-
-  function setActive(index) {
-    const next = clamp(index, 0, links.length - 1);
-    if (next === activeIndex) return;
-    activeIndex = next;
-    links.forEach((link, i) => {
-      if (i === activeIndex) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-    renderPosition();
-    showLabelBriefly();
-  }
-
-  function activeFromScroll(y) {
-    const threshold = y + Math.min(140, window.innerHeight * 0.28);
-    let next = 0;
-    for (let i = 0; i < anchors.length; i++) {
-      if (threshold >= anchors[i]) next = i;
-      else break;
+  function buildLensMap(size) {
+    // Radial displacement map: neutral in the middle, pulling samples inward toward the
+    // rim with a steep profile. R = x offset, G = y offset, 128 = no shift.
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(size, size);
+    const d = img.data;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const u = (x + .5) / size * 2 - 1, v = (y + .5) / size * 2 - 1;
+        const r = Math.hypot(u, v);
+        let ox = 0, oy = 0;
+        if (r < 1 && r > 0) {
+          // steep convex profile: ~0 at the center, strong at the rim, eased to 0 at r=1
+          const g = Math.pow(r, 2.6) * (1 - Math.pow(r, 14) * .35);
+          ox = -(u / r) * g; oy = -(v / r) * g;
+        }
+        const i = (y * size + x) * 4;
+        d[i] = 128 + ox * 127; d[i + 1] = 128 + oy * 127; d[i + 2] = 128; d[i + 3] = 255;
+      }
     }
-    setActive(next);
+    ctx.putImageData(img, 0, 0);
+    return c.toDataURL("image/png");
+  }
+  function buildFilter(size) {
+    if (!defs) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const f = mk("filter", { id: "ln-lens-refraction", filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse",
+      x: 0, y: 0, width: size, height: size, "color-interpolation-filters": "sRGB" });
+    const map = mk("feImage", { x: 0, y: 0, width: size, height: size, preserveAspectRatio: "none", result: "map" });
+    map.setAttribute("href", buildLensMap(96));
+    f.appendChild(map);
+    const only = [
+      "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0",
+      "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0",
+      "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+    ];
+    const disp = [];
+    CA.forEach((k, i) => {
+      const dm = mk("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: REFRACT * k, xChannelSelector: "R", yChannelSelector: "G", result: "d" + i });
+      const cm = mk("feColorMatrix", { in: "d" + i, type: "matrix", values: only[i], result: "c" + i });
+      f.append(dm, cm); disp.push(dm);
+    });
+    f.append(mk("feBlend", { in: "c0", in2: "c1", mode: "screen", result: "rg" }), mk("feBlend", { in: "rg", in2: "c2", mode: "screen" }));
+    defs.textContent = "";
+    defs.appendChild(f);
+    filterNodes = { f, map, disp };
+  }
+  function resizeFilter(size) {
+    if (!filterNodes) return;
+    const { f, map, disp } = filterNodes;
+    [f, map].forEach(n => { n.setAttribute("width", size); n.setAttribute("height", size); });
+    disp.forEach(n => n.setAttribute("width", size));
+  }
+  function buildGhost() {
+    ghost = document.createElement("div");
+    ghost.className = "liquid-nav__ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.inert = true;
+    const clone = itemsList.cloneNode(true);
+    clone.querySelectorAll("a").forEach(a => { a.removeAttribute("href"); a.removeAttribute("aria-label"); a.tabIndex = -1; a.removeAttribute("data-ar"); a.removeAttribute("data-en"); });
+    clone.querySelectorAll(".liquid-nav__label").forEach(l => l.remove());
+    const spine = track.querySelector(".liquid-nav__spine");
+    if (spine) ghost.appendChild(spine.cloneNode(true));
+    ghost.appendChild(clone);
+    lensScene.textContent = "";
+    lensScene.appendChild(ghost);
+    ghostItemsEls = [...clone.querySelectorAll(".liquid-nav__item")];
   }
 
-  function scrollProgress(y) {
-    const max = maxScroll();
-    return max > 0 ? clamp(y / max, 0, 1) : 0;
+  /* ---------- state ---------- */
+  let centers = [], anchors = [], range = 1, lensSize = 66, trackW = 54, maxScroll = 0;
+  let current = 0, target = 0, vel = 0, raf = 0, lastT = 0;
+  let dragging = false, pointerId = null, pointerStartY = 0, thumbStartY = 0;
+  let lastPY = 0, lastPT = 0;
+  let active = -1, settledIndex = -1, labelTimer = 0, settleTimer = 0, arriveTimer = 0;
+  let scrollPending = false, measurePending = false, lastPct = -1, ro = null;
+
+  function showLabel() {
+    root.classList.add("is-label-visible");
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(() => root.classList.remove("is-label-visible"), 1250);
+  }
+  function setActive(index, announce) {
+    index = clamp(index, 0, links.length - 1);
+    if (index === active) return;
+    active = index;
+    links.forEach((l, i) => { if (i === index) l.setAttribute("aria-current", "location"); else l.removeAttribute("aria-current"); });
+    ghostItemsEls.forEach((it, i) => it.classList.toggle("is-active", i === index));
+    if (announce) showLabel();
+    updateAria(true);
+  }
+  function updateAria(force) {
+    const pct = maxScroll ? Math.round(clamp(pageY() / maxScroll, 0, 1) * 100) : 0;
+    if (!force && pct === lastPct) return;
+    lastPct = pct;
+    thumb.setAttribute("aria-valuenow", String(pct));
+    const label = links[active] ? (links[active].dataset[lang()] || links[active].dataset.ar || "") : "";
+    thumb.setAttribute("aria-valuetext", label ? `${label}, ${pct}%` : `${pct}%`);
   }
 
-  function progressToScroll(progress) {
-    return clamp(progress, 0, 1) * maxScroll();
+  /* ---------- scroll <-> rail mapping ---------- */
+  function scrollToRail(y) {
+    if (anchors.length < 2) return 0;
+    if (y <= anchors[0]) return centers[0] - lensSize / 2;
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i], b = anchors[i + 1];
+      if (y <= b || i === anchors.length - 2) {
+        const t = b > a ? clamp((y - a) / (b - a), 0, 1) : 1;
+        return centers[i] + (centers[i + 1] - centers[i]) * t - lensSize / 2;
+      }
+    }
+    return centers[centers.length - 1] - lensSize / 2;
+  }
+  function railToScroll(top) {
+    if (centers.length < 2) return anchors[0] || 0;
+    const c = top + lensSize / 2;
+    if (c <= centers[0]) return anchors[0];
+    for (let i = 0; i < centers.length - 1; i++) {
+      const a = centers[i], b = centers[i + 1];
+      if (c <= b || i === centers.length - 2) {
+        const t = b > a ? clamp((c - a) / (b - a), 0, 1) : 1;
+        return anchors[i] + (anchors[i + 1] - anchors[i]) * t;
+      }
+    }
+    return anchors[anchors.length - 1];
+  }
+  function findActive(y) {
+    let n = 0;
+    for (let i = 0; i < anchors.length - 1; i++) {
+      if (y >= anchors[i] + (anchors[i + 1] - anchors[i]) * .5) n = i + 1; else break;
+    }
+    return n;
   }
 
   function measure() {
-    if (destroyed) return;
-    const rect = track.getBoundingClientRect();
-    thumbHeight = thumb.getBoundingClientRect().height || 52;
-    range = Math.max(1, rect.height - thumbHeight);
-    const max = Math.max(1, maxScroll());
-
-    anchors = sections.map(section => clamp(section.getBoundingClientRect().top + scrollY(), 0, max));
+    if (ac.signal.aborted) return;
+    const tr = track.getBoundingClientRect();
+    const ls = thumb.getBoundingClientRect();
+    const newSize = Math.round(ls.width || 66);
+    if (newSize !== lensSize) resizeFilter(newSize);
+    lensSize = newSize;
+    trackW = tr.width;
+    range = Math.max(1, tr.height - lensSize);
+    maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    centers = links.map((_, i) => lensSize / 2 + (links.length === 1 ? .5 : i / (links.length - 1)) * range);
+    anchors = sections.map(s => clamp(s.getBoundingClientRect().top + pageY(), 0, maxScroll));
     for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1]);
-
-    links.forEach((link, i) => {
-      const item = link.closest(".liquid-nav__item");
-      if (item) item.style.setProperty("--item-y", `${thumbHeight / 2 + (anchors[i] / max) * range}px`);
-    });
-    syncFromScroll(true);
+    const apply = (list) => list.forEach((it, i) => it && it.style.setProperty("--ln-item-y", `${centers[i]}px`));
+    apply(links.map(l => l.closest(".liquid-nav__item")));
+    apply(ghostItemsEls);
+    ghost.style.width = trackW + "px";
+    ghost.style.height = tr.height + "px";
+    sync(true);
+  }
+  function scheduleMeasure() {
+    if (measurePending || ac.signal.aborted) return;
+    measurePending = true;
+    requestAnimationFrame(() => { measurePending = false; measure(); });
   }
 
-  function animate(now) {
+  /* ---------- rendering (no layout reads) ---------- */
+  function render() {
+    thumb.style.transform = `translate3d(-50%,${current.toFixed(2)}px,0)`;
+    // ghost rail: align with the real rail, then magnify around the lens centre
+    const cx = lensSize / 2, cy = lensSize / 2;
+    ghost.style.transform =
+      `translate3d(${cx}px,${cy}px,0) scale(${MAGNIFY}) translate3d(${(-trackW / 2).toFixed(2)}px,${(-(current + lensSize / 2)).toFixed(2)}px,0)`;
+    // velocity deformation (directional squash/stretch) + highlight drift
+    const s = clamp(Math.abs(vel) / 1500, 0, 1);
+    lens.style.transform = s > .004 ? `scale(${(1 - s * .045).toFixed(3)},${(1 + s * .09).toFixed(3)})` : "";
+    lens.style.setProperty("--ln-drift", (clamp(vel / 1500, -1, 1) * 7).toFixed(2) + "px");
+  }
+  function startLoop() {
+    if (raf || dragging || ac.signal.aborted) return;
+    lastT = 0;
+    raf = requestAnimationFrame(tick);
+  }
+  function tick(now) {
     raf = 0;
-    if (destroyed || dragging) return;
-    const dt = lastTime ? clamp((now - lastTime) / 16.667, .5, 2) : 1;
-    lastTime = now;
-
-    if (prefersReduced()) {
-      current = target;
-      velocity = 0;
-    } else {
-      const delta = target - current;
-      // Responsive critically-damped feel; no long elastic tail.
-      velocity = (velocity + delta * .34 * dt) * Math.pow(.72, dt);
-      current += velocity * dt;
-      if (Math.abs(delta) < .16 && Math.abs(velocity) < .12) {
-        current = target;
-        velocity = 0;
-      }
+    if (ac.signal.aborted || dragging) return;
+    const dt = lastT ? clamp((now - lastT) / 1000, .001, .05) : .016;
+    lastT = now;
+    if (reduced.matches) { current = target; vel = 0; }
+    else {
+      // critically-damped-ish spring, stiff enough to track scrolling closely
+      const k = 1100, c = 52;
+      const a = k * (target - current) - c * vel;
+      vel += a * dt;
+      current += vel * dt;
     }
-
     current = clamp(current, 0, range);
-    renderPosition();
-
-    const speed = clamp(Math.abs(velocity) / 8, 0, 1);
-    const direction = velocity >= 0 ? 1 : -1;
-    const sx = 1 - speed * .075;
-    const sy = 1 + speed * .16;
-    const tilt = direction * speed * 2.6;
-    drop.style.transform = `scale(${sx.toFixed(3)},${sy.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
-
-    if (Math.abs(target - current) > .16 || Math.abs(velocity) > .12) {
-      raf = requestAnimationFrame(animate);
-    } else {
-      current = target;
-      velocity = 0;
-      lastTime = 0;
-      drop.style.transform = "";
-      renderPosition();
-    }
+    render();
+    if (Math.abs(target - current) > .08 || Math.abs(vel) > 4) raf = requestAnimationFrame(tick);
+    else { current = target; vel = 0; lastT = 0; render(); }
+  }
+  function sync(immediate) {
+    if (dragging || ac.signal.aborted) return;
+    const y = pageY();
+    target = clamp(scrollToRail(y), 0, range);
+    const idx = findActive(y);
+    setActive(idx, idx !== active && active !== -1);
+    updateAria(false);
+    if (immediate || reduced.matches) { current = target; vel = 0; render(); }
+    else startLoop();
   }
 
-  function requestAnimation() {
-    if (destroyed || dragging || raf || prefersReduced()) {
-      if (prefersReduced()) {
-        current = target;
-        velocity = 0;
-        drop.style.transform = "";
-        renderPosition();
-      }
-      return;
-    }
-    raf = requestAnimationFrame(animate);
-  }
-
+  /* ---------- scrolling ---------- */
   function scrollTo(y, immediate) {
-    const destination = clamp(y, 0, maxScroll());
-    const lenis = getLenis();
-    if (lenis) {
-      lenis.scrollTo(destination, immediate || prefersReduced()
-        ? { immediate: true, force: true }
-        : { duration: .72, easing: t => 1 - Math.pow(1 - t, 4), force: true });
-    } else {
-      window.scrollTo({ top: destination, behavior: immediate || prefersReduced() ? "auto" : "smooth" });
-    }
+    const dest = clamp(y, 0, maxScroll);
+    const l = lenis();
+    if (l) l.scrollTo(dest, (immediate || reduced.matches) ? { immediate: true, force: true } : { duration: .8, easing: t => 1 - Math.pow(1 - t, 4), force: true });
+    else if (immediate || reduced.matches) window.scrollTo(0, dest);
+    else window.scrollTo({ top: dest, behavior: "smooth" });
   }
-
-  function syncFromScroll(immediate) {
-    if (dragging) return;
-    const y = scrollY();
-    target = scrollProgress(y) * range;
-    activeFromScroll(y);
-    if (immediate || prefersReduced()) {
-      current = target;
-      velocity = 0;
-      drop.style.transform = "";
-      renderPosition();
-    } else {
-      requestAnimation();
-    }
+  function navigate(i) {
+    i = clamp(i, 0, sections.length - 1);
+    const dest = clamp(sections[i].getBoundingClientRect().top + pageY(), 0, maxScroll);
+    setActive(i, true);
+    scrollTo(dest, false);
   }
-
-  function pulseAtCurrent() {
-    if (!ripple || prefersReduced()) return;
+  function pulse() {
+    if (reduced.matches) return;
     root.classList.remove("is-arriving");
-    // Restart the CSS ripple at the current thumb coordinate.
-    void ripple.offsetWidth;
+    void lens.offsetWidth; // one-off restart of the CSS animation (not in the frame loop)
     root.classList.add("is-arriving");
-    window.setTimeout(() => root.classList.remove("is-arriving"), 700);
+    clearTimeout(arriveTimer);
+    arriveTimer = setTimeout(() => root.classList.remove("is-arriving"), 520);
+  }
+  function onScroll() {
+    if (dragging) return;
+    if (!scrollPending) {
+      scrollPending = true;
+      requestAnimationFrame(() => { scrollPending = false; sync(false); });
+    }
+    // "arrival" feedback once the page comes to rest on a new section
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      if (active !== settledIndex) { if (settledIndex !== -1) pulse(); settledIndex = active; }
+    }, 140);
   }
 
-  function showLabelBriefly() {
-    root.classList.add("is-label-visible");
-    window.clearTimeout(labelTimer);
-    labelTimer = window.setTimeout(() => root.classList.remove("is-label-visible"), 1500);
-  }
-
-  function navigateTo(index) {
-    const section = sections[index];
-    if (!section) return;
-    const destination = clamp(section.getBoundingClientRect().top + scrollY(), 0, maxScroll());
-    target = scrollProgress(destination) * range;
-    setActive(index);
-    requestAnimation();
-    scrollTo(destination, false);
-    showLabelBriefly();
-
-    if (arrivalRaf) cancelAnimationFrame(arrivalRaf);
-    const started = performance.now();
-    const watch = () => {
-      if (destroyed) return;
-      const currentScroll = scrollY();
-      if (Math.abs(currentScroll - destination) < 28) {
-        pulseAtCurrent();
-        arrivalRaf = 0;
-        return;
-      }
-      if (performance.now() - started > 2200) {
-        arrivalRaf = 0;
-        return;
-      }
-      arrivalRaf = requestAnimationFrame(watch);
-    };
-    arrivalRaf = requestAnimationFrame(watch);
-  }
-
-  function onPointerDown(event) {
-    if (event.button !== undefined && event.button !== 0) return;
-    if (event.isPrimary === false) return;
-    dragging = true;
-    pointerId = event.pointerId;
-    pointerOrigin = event.clientY;
-    thumbOrigin = current;
-    lastPointerY = current;
-    lastPointerTime = event.timeStamp;
-    velocity = 0;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
+  /* ---------- pointer drag (1:1, no smoothing) ---------- */
+  function onDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.isPrimary === false) return;
+    dragging = true; pointerId = e.pointerId; pointerStartY = e.clientY; thumbStartY = current;
+    lastPY = current; lastPT = e.timeStamp; vel = 0;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    const l = lenis(); if (l && l.stop) { /* keep Lenis running; we drive it immediately */ }
     root.classList.add("is-dragging");
     try { thumb.setPointerCapture(pointerId); } catch (_) {}
-    event.preventDefault();
+    showLabel(); e.preventDefault();
   }
-
-  function onPointerMove(event) {
-    if (!dragging || (pointerId !== null && event.pointerId !== pointerId)) return;
-    const next = clamp(thumbOrigin + (event.clientY - pointerOrigin), 0, range);
-    const elapsed = Math.max(1, event.timeStamp - lastPointerTime);
-    velocity = clamp(((next - lastPointerY) / elapsed) * 16.667, -14, 14);
-    lastPointerY = next;
-    lastPointerTime = event.timeStamp;
-
-    // Direct manipulation is deliberately 1:1: never spring-interpolate under the finger.
+  function onMove(e) {
+    if (!dragging || e.pointerId !== pointerId) return;
+    // coalesced events keep drag precise on high-polling-rate pointers
+    const next = clamp(thumbStartY + (e.clientY - pointerStartY), 0, range);
+    const dtm = Math.max(1, e.timeStamp - lastPT);
+    vel = clamp((next - lastPY) / dtm * 1000, -2200, 2200);
+    lastPY = next; lastPT = e.timeStamp;
     current = target = next;
-    renderPosition();
-    const speed = clamp(Math.abs(velocity) / 10, 0, 1);
-    const direction = velocity >= 0 ? 1 : -1;
-    drop.style.transform = `scale(${(1 - speed * .08).toFixed(3)},${(1 + speed * .18).toFixed(3)}) rotate(${(direction * speed * 2.8).toFixed(2)}deg)`;
-
-    const destination = progressToScroll(range ? next / range : 0);
-    scrollTo(destination, true);
-    activeFromScroll(destination);
-    showLabelBriefly();
-    event.preventDefault();
+    render();
+    const dest = railToScroll(next);
+    scrollTo(dest, true);
+    setActive(findActive(dest), true);
+    updateAria(false);
+    e.preventDefault();
   }
-
-  function onPointerUp(event) {
-    if (!dragging || (event && pointerId !== null && event.pointerId !== undefined && event.pointerId !== pointerId)) return;
+  function onUp(e) {
+    if (!dragging) return;
+    if (e && e.pointerId !== undefined && pointerId !== null && e.pointerId !== pointerId) return;
     dragging = false;
-    pointerId = null;
-    root.classList.remove("is-dragging");
-    // Keep the last directly manipulated position, then settle to actual browser scroll.
-    drop.style.transform = "";
-    syncFromScroll(false);
-    pulseAtCurrent();
-    requestAnimation();
+    try { if (pointerId !== null && thumb.hasPointerCapture(pointerId)) thumb.releasePointerCapture(pointerId); } catch (_) {}
+    pointerId = null; root.classList.remove("is-dragging");
+    settledIndex = active; pulse();
+    sync(false); startLoop();
   }
+  thumb.addEventListener("pointerdown", onDown, sig);
+  thumb.addEventListener("pointermove", onMove, sig);
+  thumb.addEventListener("pointerup", onUp, sig);
+  thumb.addEventListener("pointercancel", onUp, sig);
+  thumb.addEventListener("lostpointercapture", onUp, sig);
+  thumb.addEventListener("contextmenu", e => e.preventDefault(), sig);
 
-  thumb.addEventListener("pointerdown", onPointerDown);
-  thumb.addEventListener("pointermove", onPointerMove);
-  thumb.addEventListener("pointerup", onPointerUp);
-  thumb.addEventListener("pointercancel", onPointerUp);
-  thumb.addEventListener("lostpointercapture", onPointerUp);
+  links.forEach((link, i) => link.addEventListener("click", e => { e.preventDefault(); navigate(i); }, sig));
+  track.addEventListener("click", e => {
+    if (e.target.closest(".liquid-nav__thumb,.liquid-nav__link")) return;
+    const r = track.getBoundingClientRect();
+    scrollTo(railToScroll(clamp(e.clientY - r.top - lensSize / 2, 0, range)), false);
+    showLabel();
+  }, sig);
+  thumb.addEventListener("keydown", e => {
+    const keys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    let i = Math.max(0, active);
+    if (e.key === "ArrowUp" || e.key === "PageUp") i--;
+    if (e.key === "ArrowDown" || e.key === "PageDown") i++;
+    if (e.key === "Home") i = 0;
+    if (e.key === "End") i = links.length - 1;
+    navigate(i);
+  }, sig);
 
-  links.forEach((link, index) => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      navigateTo(index);
-    });
-  });
-
-  // Clicking the thin rail seeks to the corresponding document progress.
-  track.addEventListener("click", event => {
-    if (event.target.closest(".liquid-nav__thumb, .liquid-nav__link")) return;
-    const rect = track.getBoundingClientRect();
-    const y = clamp(event.clientY - rect.top - thumbHeight / 2, 0, range);
-    const destination = progressToScroll(y / range);
-    target = scrollProgress(destination) * range;
-    scrollTo(destination, false);
-    requestAnimation();
-  });
-
-  thumb.addEventListener("keydown", event => {
-    const supported = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
-    if (!supported.includes(event.key)) return;
-    event.preventDefault();
-    let next = Math.max(0, activeIndex);
-    if (event.key === "ArrowUp" || event.key === "PageUp") next--;
-    if (event.key === "ArrowDown" || event.key === "PageDown") next++;
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = links.length - 1;
-    navigateTo(clamp(next, 0, links.length - 1));
-  });
-
-  let scrollQueued = false;
-  window.addEventListener("scroll", () => {
-    if (dragging || scrollQueued) return;
-    scrollQueued = true;
-    requestAnimationFrame(() => {
-      scrollQueued = false;
-      syncFromScroll(false);
-    });
-  }, { passive: true });
-
-  window.addEventListener("resize", measure, { passive: true });
-  window.addEventListener("load", measure, { once: true });
+  window.addEventListener("scroll", onScroll, sigPassive);
+  window.addEventListener("resize", scheduleMeasure, sigPassive);
+  window.addEventListener("load", scheduleMeasure, { once: true, signal: ac.signal });
   if ("ResizeObserver" in window) {
-    resizeObserver = new ResizeObserver(() => measure());
-    resizeObserver.observe(document.getElementById("main") || document.documentElement);
-    const projects = document.getElementById("projectsGrid");
-    if (projects) resizeObserver.observe(projects);
+    ro = new ResizeObserver(scheduleMeasure);
+    ro.observe(document.getElementById("main") || document.documentElement);
+    sections.forEach(s => ro.observe(s));
   }
 
-  const langObserver = new MutationObserver(() => {
-    const lang = document.documentElement.lang || "ar";
-    root.setAttribute("aria-label", lang === "en" ? "Page sections" : "أقسام الصفحة");
+  /* ---------- language ---------- */
+  function applyLang() {
+    const l = lang();
+    root.setAttribute("aria-label", l === "en" ? "Page sections" : "أقسام الصفحة");
+    thumb.setAttribute("aria-label", l === "en" ? "Drag to move between page sections" : "اسحب للتنقل بين أقسام الموقع");
     links.forEach(link => {
       const label = link.querySelector(".liquid-nav__label");
-      if (label) label.textContent = link.dataset[lang] || link.dataset.ar || label.textContent;
-      link.setAttribute("aria-label", link.dataset[lang] || link.dataset.ar || label?.textContent || "Section");
+      const v = link.dataset[l] || link.dataset.ar || "Section";
+      if (label) label.textContent = v;
+      link.setAttribute("aria-label", v);
     });
-  });
+    updateAria(true);
+  }
+  const langObserver = new MutationObserver(applyLang);
   langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-  root.setAttribute("aria-label", (document.documentElement.lang || "ar") === "en" ? "Page sections" : "أقسام الصفحة");
+  if (reduced.addEventListener) reduced.addEventListener("change", () => sync(true), sig);
 
-  if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", () => syncFromScroll(true));
-
-  // Initial labels follow the page's current language.
-  const initialLang = document.documentElement.lang || "ar";
-  links.forEach(link => {
-    const label = link.querySelector(".liquid-nav__label");
-    if (label) label.textContent = link.dataset[initialLang] || link.dataset.ar || label.textContent;
-    link.setAttribute("aria-label", link.dataset[initialLang] || link.dataset.ar || label?.textContent || "Section");
-  });
-
+  /* ---------- boot ---------- */
+  buildFilter(Math.round(thumb.getBoundingClientRect().width || 66));
+  buildGhost();
+  applyLang();
   measure();
+  settledIndex = active;
   root.classList.add("is-ready");
-  window.refreshLiquidNavigation = measure;
-
+  window.refreshLiquidNavigation = scheduleMeasure;
   window.addEventListener("pagehide", () => {
-    destroyed = true;
+    ac.abort();
     if (raf) cancelAnimationFrame(raf);
-    if (arrivalRaf) cancelAnimationFrame(arrivalRaf);
-    window.clearTimeout(labelTimer);
-    if (resizeObserver) resizeObserver.disconnect();
+    clearTimeout(labelTimer); clearTimeout(settleTimer); clearTimeout(arriveTimer);
+    if (ro) ro.disconnect();
     langObserver.disconnect();
   }, { once: true });
 })();
