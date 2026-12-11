@@ -84,8 +84,7 @@
   -webkit-backdrop-filter:blur(1.2px) saturate(1.45) brightness(1.06);
   backdrop-filter:blur(1.2px) saturate(1.45) brightness(1.06);
   box-shadow:0 5px 18px rgba(0,0,0,.13),inset 0 1.2px 1.3px rgba(255,255,255,.72),inset 0 -1px 2px rgba(130,195,230,.24),inset 2px 0 3px -1px rgba(255,90,120,.22),inset -2px 0 3px -1px rgba(90,160,255,.28);
-  transform:scale(var(--ln-sx,1),var(--ln-sy,1)) translateZ(0);
-  transform-origin:50% 50%; will-change:transform,box-shadow;
+  transform:translateZ(0); will-change:transform;
 }
 .liquid-nav__lens::before {
   content:""; position:absolute; inset:0; border-radius:inherit; padding:1.15px;
@@ -107,44 +106,20 @@
 .liquid-nav__ghost .liquid-nav__item.is-active .liquid-nav__icon { color:#fff; filter:drop-shadow(0 0 .6px rgba(255,255,255,.9)); }
 .liquid-nav__ghost .liquid-nav__label { display:none; }
 .liquid-nav__lens-glint { position:absolute; z-index:2; inset:0; transform:translate3d(0,var(--ln-drift,0px),0); border-radius:inherit; pointer-events:none;
-  background:
-    radial-gradient(ellipse 42% 19% at calc(28% + var(--ln-drift-x,0px)) calc(13% + var(--ln-drift,0px)),rgba(255,255,255,.64),transparent 78%),
-    radial-gradient(ellipse 24% 12% at 76% 82%,rgba(115,215,255,calc(.10 + var(--ln-energy,0))),transparent 80%),
-    linear-gradient(145deg,rgba(255,255,255,.12),transparent 36%,transparent 70%,rgba(170,226,255,.15));
+  background:radial-gradient(ellipse 42% 19% at 28% 13%,rgba(255,255,255,.56),transparent 78%),linear-gradient(145deg,rgba(255,255,255,.10),transparent 36%,transparent 70%,rgba(170,226,255,.12));
 }
 .liquid-nav__lens-rim { position:absolute; z-index:3; inset:1px; border-radius:inherit; pointer-events:none;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 1px 1px 2px rgba(255,255,255,.26),inset -1px -1px 2px rgba(100,180,225,.17);
 }
 .liquid-nav__filter-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
 .liquid-nav.is-dragging .liquid-nav__lens { box-shadow:0 8px 24px rgba(0,0,0,.16),inset 0 1.3px 1.4px rgba(255,255,255,.84),inset 0 -1px 2px rgba(130,195,230,.28); }
-.liquid-nav.is-arriving .liquid-nav__lens {
-  animation:ln-lens-glass-pulse .58s cubic-bezier(.2,.85,.25,1) both;
-}
-.liquid-nav.is-arriving .liquid-nav__lens-glint {
-  animation:ln-glint-sweep .58s cubic-bezier(.18,.72,.22,1) both;
-}
-.liquid-nav.is-arriving .liquid-nav__lens-rim {
-  animation:ln-rim-flash .58s ease-out both;
-}
-@keyframes ln-lens-glass-pulse {
-  0% { box-shadow:0 5px 18px rgba(0,0,0,.13),inset 0 1.2px 1.3px rgba(255,255,255,.72),inset 0 -1px 2px rgba(130,195,230,.24),0 0 0 0 rgba(135,224,255,0); }
-  42% { box-shadow:0 8px 25px rgba(0,0,0,.18),inset 0 1.5px 2px rgba(255,255,255,.9),inset 0 -1px 3px rgba(130,195,230,.35),0 0 0 7px rgba(135,224,255,.10); }
-  100% { box-shadow:0 5px 18px rgba(0,0,0,.13),inset 0 1.2px 1.3px rgba(255,255,255,.72),inset 0 -1px 2px rgba(130,195,230,.24),0 0 0 0 rgba(135,224,255,0); }
-}
-@keyframes ln-glint-sweep {
-  0% { opacity:.55; background-position:0 0; }
-  45% { opacity:1; filter:brightness(1.35); }
-  100% { opacity:.88; filter:brightness(1); }
-}
-@keyframes ln-rim-flash {
-  0%,100% { box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 1px 1px 2px rgba(255,255,255,.26),inset -1px -1px 2px rgba(100,180,225,.17); }
-  45% { box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.72),inset 1px 1px 5px rgba(255,255,255,.48),inset -1px -1px 5px rgba(100,180,225,.32),0 0 12px rgba(110,215,255,.22); }
-}
+.liquid-nav.is-arriving .liquid-nav__lens { animation:ln-lens-settle .42s cubic-bezier(.2,.85,.25,1) both; }
+@keyframes ln-lens-settle { 0%{transform:scale(.96)} 55%{transform:scale(1.045)} 100%{transform:scale(1)} }
 html[data-theme="light"] .liquid-nav__shell { border-color:rgba(48,91,125,.18); box-shadow:0 10px 28px rgba(20,55,80,.08),inset 0 1px 0 rgba(255,255,255,.76); }
 html[data-theme="light"] .liquid-nav__label { color:#10243b; background:rgba(248,252,255,.86); border-color:rgba(30,75,110,.15); }
 @media(max-width:640px) {
-  :root { --ln-rail:46px; --ln-lens:56px; }
-  .liquid-nav { right:max(7px,env(safe-area-inset-right)); left:auto; height:min(286px,40vh); min-height:210px; }
+  :root { --ln-rail:48px; --ln-lens:62px; }
+  .liquid-nav { right:max(7px,env(safe-area-inset-right)); left:auto; height:min(310px,42vh); min-height:225px; }
   .liquid-nav__shell { background:rgba(12,25,40,.25); -webkit-backdrop-filter:blur(6px) saturate(1.2); backdrop-filter:blur(6px) saturate(1.2); }
   .liquid-nav__label { font-size:10px; padding:6px 9px; }
   .liquid-nav__thumb { touch-action:none; }
