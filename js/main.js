@@ -123,6 +123,7 @@ function renderProjects(){
     image.src = project.image || (project.video ? `https://img.youtube.com/vi/${project.video}/hqdefault.jpg` : "");
     image.alt = getLocalized(project.title);
     image.loading = "lazy";
+    image.decoding = "async";
 
     media.appendChild(image);
 
@@ -302,14 +303,15 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
 ===================================================== */
 function setTheme(mode){
   document.documentElement.setAttribute("data-theme", mode);
-  localStorage.setItem("theme", mode);
+  try { localStorage.setItem("theme", mode); } catch(e) { /* Storage may be unavailable; visual theme still works. */ }
 }
 document.getElementById("themeToggle").addEventListener("click", ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
   setTheme(cur==="dark" ? "light" : "dark");
 });
 (function initTheme(){
-  const saved = localStorage.getItem("theme");
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch(e) {}
   const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   setTheme(saved || (prefersLight ? "light" : "dark"));
 })();
@@ -319,12 +321,12 @@ document.getElementById("themeToggle").addEventListener("click", ()=>{
 ===================================================== */
 document.getElementById("langToggle").addEventListener("click", ()=>{
   LANG = LANG==="ar" ? "en" : "ar";
-  localStorage.setItem("lang", LANG);
+  try { localStorage.setItem("lang", LANG); } catch(e) {}
   applyI18n();
   renderProjects();
 });
 (function initLang(){
-  LANG = localStorage.getItem("lang") || "ar";
+  try { LANG = localStorage.getItem("lang") || "ar"; } catch(e) { LANG = "ar"; }
 })();
 
 /* =====================================================
@@ -469,20 +471,14 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
 let lenis;
 if(!prefersReduced && window.Lenis){
   lenis = new Lenis({ duration:1.05, easing:(t)=>1-Math.pow(1-t,3) });
-  window.portfolioLenis = lenis;
-  if(window.ScrollTrigger && window.gsap){
+  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  if(window.ScrollTrigger){
     lenis.on("scroll", ScrollTrigger.update);
-    // GSAP owns the animation clock when ScrollTrigger is active.
     gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
     gsap.ticker.lagSmoothing(0);
-  }else{
-    // Use a standalone RAF only when GSAP ScrollTrigger is unavailable.
-    function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
-    requestAnimationFrame(raf);
   }
 }
-
-if(!window.portfolioLenis) window.portfolioLenis = null;
 
 // Floating navigation: remains visible in both scroll directions.
 (function navScroll(){
@@ -536,30 +532,51 @@ if(!window.portfolioLenis) window.portfolioLenis = null;
   }
 })();
 
-// hero title reveal
-if(window.gsap){
-  gsap.to(".hero-title .line span", { y:0, duration:1, ease:"power4.out", stagger:.1, delay:.35 });
-  if(document.querySelector(".hero-sub, .hero-cta-row")) gsap.fromTo(".hero-sub, .hero-cta-row", {opacity:0, y:18}, {opacity:1, y:0, duration:.9, ease:"power3.out", stagger:.12, delay:.6});
-  gsap.fromTo(".hero-avatar-wrap", {opacity:0, scale:.9}, {opacity:1, scale:1, duration:1, ease:"power3.out", delay:.4});
-
-  // reveal on scroll
-  document.querySelectorAll(".reveal").forEach(el=>{
-    gsap.fromTo(el, {opacity:0, y:28}, {
-      opacity:1, y:0, duration:.9, ease:"power3.out",
-      scrollTrigger:{ trigger:el, start:"top 88%" }
+// Motion is progressive enhancement: the page content is visible by default.
+// Animate only when the required libraries exist and the visitor allows motion.
+if (window.gsap && !prefersReduced) {
+  gsap.fromTo(".hero-title .line span", { yPercent:110 }, {
+    yPercent:0, duration:1, ease:"power4.out", stagger:.1, delay:.35
+  });
+  if (document.querySelector(".hero-sub, .hero-cta-row")) {
+    gsap.fromTo(".hero-sub, .hero-cta-row", {opacity:0, y:18}, {
+      opacity:1, y:0, duration:.9, ease:"power3.out", stagger:.12, delay:.6
     });
+  }
+  gsap.fromTo(".hero-avatar-wrap", {opacity:0, scale:.9}, {
+    opacity:1, scale:1, duration:1, ease:"power3.out", delay:.4
   });
 
-  // blueprint draw
-  document.querySelectorAll(".blueprint path.draw").forEach(path=>{
-    gsap.to(path, { strokeDashoffset:0, duration:1.6, ease:"power2.out",
-      scrollTrigger:{ trigger:path, start:"top 90%" } });
-  });
-}
+  const revealItems = document.querySelectorAll(".reveal");
+  if (window.ScrollTrigger) {
+    revealItems.forEach(el => {
+      gsap.fromTo(el, {opacity:0, y:28}, {
+        opacity:1, y:0, duration:.72, ease:"power3.out",
+        clearProps:"transform",
+        scrollTrigger:{ trigger:el, start:"top 88%", once:true }
+      });
+    });
+  } else {
+    gsap.fromTo(revealItems, {opacity:0, y:18}, {
+      opacity:1, y:0, duration:.55, ease:"power2.out", stagger:.035,
+      clearProps:"all"
+    });
+  }
 
-if(!window.gsap){
-  document.querySelectorAll(".reveal").forEach(el=>{
+  document.querySelectorAll(".blueprint path.draw").forEach(path => {
+    if (window.ScrollTrigger) {
+      gsap.to(path, {strokeDashoffset:0, duration:1.3, ease:"power2.out",
+        scrollTrigger:{trigger:path, start:"top 90%", once:true}});
+    } else {
+      gsap.to(path, {strokeDashoffset:0, duration:.8, ease:"power2.out"});
+    }
+  });
+} else {
+  document.querySelectorAll(".reveal").forEach(el => {
     el.style.opacity = "1";
+    el.style.transform = "none";
+  });
+  document.querySelectorAll(".hero-title .line span").forEach(el => {
     el.style.transform = "none";
   });
 }
@@ -601,4 +618,15 @@ fetch("data/projects.json", { cache: "no-cache" })
   })
   .catch(error => {
     console.error("Could not load projects:", error);
+    const grid = document.getElementById("projectsGrid");
+    if (grid) {
+      grid.innerHTML = "";
+      const state = document.createElement("p");
+      state.className = "projects-state projects-state--error";
+      state.setAttribute("role", "status");
+      state.textContent = LANG === "ar"
+        ? "تعذّر تحميل الأعمال حاليًا. حدّث الصفحة وحاول مرة أخرى."
+        : "Projects could not be loaded. Please refresh and try again.";
+      grid.appendChild(state);
+    }
   });
