@@ -19,3 +19,9 @@
 ## IP / docs
 - `COPYRIGHT.md` extended (nav implementation, third-party licences for GSAP/Lenis, design-inspiration note).
 - Old handoff/QA documents moved to `docs/history/`. New: `QA-REPORT.md`, `README.md` install + deploy sections.
+
+## Independent audit fixes — 2026-12-11
+- Replaced the always-running GSAP mouse-drift ticker callback with event-driven `pointermove` updates using `gsap.quickSetter`; added listener cleanup on `pagehide`.
+- Added a safe fallback when a 2D canvas context is unavailable while constructing the SVG displacement map.
+- Clear the public `refreshLiquidNavigation` hook during teardown when owned by this controller.
+- Added `AUDIT-REPORT-AR.md` to distinguish verified static checks from browser/device tests that could not be run in this environment.
