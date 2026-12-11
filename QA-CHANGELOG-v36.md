@@ -18,3 +18,10 @@
 - The project still has two separately implemented page experiences (`index.html` and `lite.html`); changes affecting shared navigation behavior should continue to be tested in both.
 - The project content and prices in `data/projects.json` are treated as owner-supplied content and were not silently rewritten.
 - Syntax and static-structure checks are not a substitute for a live browser/device test. Verify the deployed build on iOS Safari, Android Chrome, desktop Chrome/Firefox, keyboard-only navigation, and reduced-motion settings.
+
+
+## v37 — Liquid Navigation
+- Added signature right-side liquid navigation to both site modes.
+- Implemented drag-to-scroll, click-to-section, scroll synchronization, droplet velocity deformation, arrival ripple and responsive labels.
+- Added keyboard operation, accessible anchors, reduced-motion handling and a native-scroll fallback.
+- Reused Lenis/GSAP and removed duplicate Lenis RAF scheduling.

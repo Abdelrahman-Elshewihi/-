@@ -148,3 +148,13 @@ vercel dev
 - Removed pointer/finger-following light completely; the glass highlight is static.
 - Added responsive sticky modal close button and optional Chromium refraction enhancement.
 - See `GLASS-UI-GUIDE.md` for reuse instructions.
+
+
+## v37 — Signature Liquid Navigation
+
+- Added a fixed right-side liquid navigation rail to both `index.html` (Interactive) and `lite.html` (Smooth).
+- Sections are mapped to the real page anchors: Hero, About, Skills, Projects and Contact.
+- Supports normal-scroll synchronization, draggable droplet navigation, clickable section links, keyboard navigation, Arabic/English labels, mobile layout and reduced-motion preferences.
+- Component files: `css/liquid-navigation.css` and `js/liquid-navigation.js`.
+- The component reuses the existing Lenis instance through `window.portfolioLenis`; no additional animation library was added.
+- Lenis now uses one animation clock (GSAP ticker when ScrollTrigger is active, standalone RAF otherwise) to avoid duplicate RAF updates.

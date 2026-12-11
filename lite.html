@@ -187,6 +187,7 @@ body.lite-custom-cursor,body.lite-custom-cursor a,body.lite-custom-cursor button
 body.lite-custom-cursor #liteCursorOrb{display:block}
 @media(hover:none),(pointer:coarse){#liteCursorToggle{display:none}}
 </style>
+<link rel="stylesheet" href="css/liquid-navigation.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -217,7 +218,7 @@ body.lite-custom-cursor #liteCursorOrb{display:block}
 </div>
 
 <main id="main">
-  <section class="hero">
+  <section class="hero" id="hero">
     <div class="wrap hero-in">
       <div>
         <div class="eyebrow">عبدالرحمن بورتفوليو / 2026</div>
@@ -290,6 +291,36 @@ body.lite-custom-cursor #liteCursorOrb{display:block}
     </div>
   </section>
 </main>
+
+<!-- ELSHEWIHI SIGNATURE LIQUID NAVIGATION -->
+<nav class="liquid-nav" data-liquid-navigation aria-label="Page sections">
+  <div class="liquid-nav__shell">
+    <div class="liquid-nav__track">
+      <span class="liquid-nav__spine" aria-hidden="true"></span>
+      <ol class="liquid-nav__items">
+        <li class="liquid-nav__item" style="--item-y:0%"><a class="liquid-nav__link" data-ar="الرئيسية" data-en="Home" href="#hero"><i class="liquid-nav__dot" aria-hidden="true"></i><span class="liquid-nav__label">الرئيسية</span></a></li>
+        <li class="liquid-nav__item" style="--item-y:25%"><a class="liquid-nav__link" data-ar="من أنا" data-en="About" href="#about"><i class="liquid-nav__dot" aria-hidden="true"></i><span class="liquid-nav__label">من أنا</span></a></li>
+        <li class="liquid-nav__item" style="--item-y:50%"><a class="liquid-nav__link" data-ar="المهارات" data-en="Skills" href="#skills"><i class="liquid-nav__dot" aria-hidden="true"></i><span class="liquid-nav__label">المهارات</span></a></li>
+        <li class="liquid-nav__item" style="--item-y:75%"><a class="liquid-nav__link" data-ar="الأعمال" data-en="Work" href="#projects"><i class="liquid-nav__dot" aria-hidden="true"></i><span class="liquid-nav__label">الأعمال</span></a></li>
+        <li class="liquid-nav__item" style="--item-y:100%"><a class="liquid-nav__link" data-ar="تواصل" data-en="Contact" href="#contact"><i class="liquid-nav__dot" aria-hidden="true"></i><span class="liquid-nav__label">تواصل</span></a></li>
+      </ol>
+      <span class="liquid-nav__ripple" aria-hidden="true"></span>
+      <button class="liquid-nav__thumb" type="button" role="slider" aria-orientation="vertical" aria-label="اسحب للتنقل بين أقسام الموقع" aria-controls="main" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg class="liquid-nav__drop" viewBox="0 0 40 52" aria-hidden="true">
+          <defs>
+            <linearGradient id="liquidDropFill" x1="5" y1="3" x2="34" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#eaffff" stop-opacity=".96"/><stop offset=".22" stop-color="#63f5f4" stop-opacity=".92"/><stop offset=".58" stop-color="#16bfe9" stop-opacity=".9"/><stop offset="1" stop-color="#1769c9" stop-opacity=".96"/></linearGradient>
+            <filter id="liquidDropBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+          </defs>
+          <ellipse class="liquid-nav__drop-glow" cx="20" cy="29" rx="13" ry="17"/>
+          <path class="liquid-nav__drop-shape" d="M20 2.8C17.1 8.1 5.1 21.2 5.1 31.1a14.9 14.9 0 0 0 29.8 0C34.9 21.2 22.9 8.1 20 2.8Z"/>
+          <path class="liquid-nav__drop-glint" d="M12.1 27.3c1-4.3 3.4-7.8 5.8-10.8"/>
+          <path d="M11.2 34.7c1.1 5.2 4.3 7.9 8.8 8.6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="liquid-nav__hint" aria-hidden="true">LIQUID NAV</div>
+  </div>
+</nav>
 
 <footer>
   <div class="wrap">
@@ -493,5 +524,6 @@ load();
  addEventListener("mousemove",e=>{x=e.clientX;y=e.clientY;if(!raf){raf=true;requestAnimationFrame(()=>{orb.style.left=x+"px";orb.style.top=y+"px";raf=false})}},{passive:true});
 })();
 </script>
+<script src="js/liquid-navigation.js"></script>
 </body>
 </html>
