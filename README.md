@@ -158,3 +158,20 @@ vercel dev
 - Component files: `css/liquid-navigation.css` and `js/liquid-navigation.js`.
 - The component reuses the existing Lenis instance through `window.portfolioLenis`; no additional animation library was added.
 - Lenis now uses one animation clock (GSAP ticker when ScrollTrigger is active, standalone RAF otherwise) to avoid duplicate RAF updates.
+
+
+---
+
+## v39 — Reliability and Compact Liquid Navigation
+
+- The section navigator is a narrow right-edge rail; labels appear contextually rather than reserving a wide sidebar.
+- The rail uses physical `right` positioning so RTL layout does not mirror it to the left.
+- Dragging is direct-manipulation (1:1 pointer tracking); spring interpolation is used only when the pointer is not held.
+- Scroll synchronization reuses the page's existing Lenis instance when available and falls back to native scrolling.
+- Essential content is visible by default. GSAP reveal effects are progressive enhancements and respect `prefers-reduced-motion`.
+- Project-loading failures display an inline status instead of leaving an empty work section.
+- `COPYRIGHT.md` documents original project ownership and distinguishes third-party materials.
+
+### Validation
+
+Run JavaScript syntax checks with `node --check` on files in `js/` and serve the project over HTTP (not `file://`) before browser testing. Confirm both `index.html` and `lite.html`, both language directions, project filters, modal media, chat, and the section navigator. A 60 FPS target must be confirmed with real-device/browser performance profiling; source code alone cannot certify a frame rate.

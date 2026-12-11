@@ -341,7 +341,7 @@ if(weak)location.replace("lite.html?auto=1");
         <button class="filter-btn" data-filter="app" data-i18n="filterApp" role="tab" aria-selected="false">تطبيقات</button>
         <button class="filter-btn" data-filter="voice" data-i18n="filterVoice" role="tab" aria-selected="false">فويس أوفر</button>
       </div>
-      <div class="projects-grid" id="projectsGrid"></div>
+      <div class="projects-grid" id="projectsGrid"><p class="projects-state" role="status">بنحمّل الأعمال…</p></div>
     </div>
   </section>
 
@@ -379,34 +379,49 @@ if(weak)location.replace("lite.html?auto=1");
     </div>
     <p class="foot-seo">عبدالرحمن بورتفوليو — الموقع الرسمي للمهندس عبدالرحمن وليد الشويحي، مصمم جرافيك ولوجوهات وهويات بصرية، مونتير وموشن جرافيك، معلق صوتي ومطور مواقع. Eng. Abdelrahman Elshewihi — graphic designer, video editor, voice over artist and web developer.</p>
     <small data-i18n="footNote">صُمم وبُني يدويًا — 2026. أول مشروع في الـPortfolio هو الـPortfolio نفسه.</small>
+    <small class="copyright-notice">© 2026 Abdelrahman Walid Elshewihi. All rights reserved. · <a href="COPYRIGHT.md">حقوق الملكية</a></small>
   </footer>
 </main>
 
 
-<!-- ELSHEWIHI — LIQUID GLASS SECTION NAVIGATION -->
+<!-- ELSHEWIHI — COMPACT LIQUID SECTION NAVIGATION -->
 <nav class="liquid-nav" data-liquid-navigation aria-label="Page sections">
   <div class="liquid-nav__shell">
     <div class="liquid-nav__track">
       <span class="liquid-nav__spine" aria-hidden="true"></span>
       <ol class="liquid-nav__items">
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الرئيسية" data-en="Home" href="#hero"><span class="liquid-nav__label">الرئيسية</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="من أنا" data-en="About" href="#about"><span class="liquid-nav__label">من أنا</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="المهارات" data-en="Skills" href="#skills"><span class="liquid-nav__label">المهارات</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الأعمال" data-en="Work" href="#projects"><span class="liquid-nav__label">الأعمال</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="تواصل" data-en="Contact" href="#contact"><span class="liquid-nav__label">تواصل</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الرئيسية" data-en="Home" href="#hero" aria-label="الرئيسية"><span class="liquid-nav__label">الرئيسية</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="من أنا" data-en="About" href="#about" aria-label="من أنا"><span class="liquid-nav__label">من أنا</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="المهارات" data-en="Skills" href="#skills" aria-label="المهارات"><span class="liquid-nav__label">المهارات</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الأعمال" data-en="Work" href="#projects" aria-label="الأعمال"><span class="liquid-nav__label">الأعمال</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="تواصل" data-en="Contact" href="#contact" aria-label="تواصل"><span class="liquid-nav__label">تواصل</span></a></li>
       </ol>
       <span class="liquid-nav__ripple" aria-hidden="true"></span>
       <button class="liquid-nav__thumb" type="button" role="slider" aria-orientation="vertical"
         aria-label="اسحب للتنقل بين أقسام الموقع" aria-controls="main"
         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="liquid-nav__glass" aria-hidden="true">
-          <span class="liquid-nav__fluid"></span>
-          <span class="liquid-nav__specular"></span>
-          <span class="liquid-nav__highlight"></span>
-        </span>
+        <svg class="liquid-nav__drop" viewBox="0 0 48 60" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="ln-drop-fill" x1="9" y1="5" x2="39" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".92"/>
+              <stop offset=".24" stop-color="#b9f7ff" stop-opacity=".76"/>
+              <stop offset=".62" stop-color="#37c9f5" stop-opacity=".78"/>
+              <stop offset="1" stop-color="#0875c8" stop-opacity=".94"/>
+            </linearGradient>
+            <linearGradient id="ln-drop-core" x1="16" y1="16" x2="33" y2="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#eaffff" stop-opacity=".86"/>
+              <stop offset=".4" stop-color="#3edcff" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#0068c5" stop-opacity=".16"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 2.8C20.2 10.1 7.1 25.4 7.1 36.1c0 11 7.3 19 16.9 19s16.9-8 16.9-19C40.9 25.4 27.8 10.1 24 2.8Z" fill="url(#ln-drop-fill)" stroke="#eaffff" stroke-opacity=".92" stroke-width="1.35"/>
+          <path d="M24 7.5C20.8 14 10.4 27.1 10.4 36.1c0 8.7 5.7 15.4 13.6 15.4 7.9 0 13.6-6.7 13.6-15.4 0-9-10.4-22.1-13.6-28.6Z" fill="url(#ln-drop-core)"/>
+          <path d="M18.1 17.4c-3.5 5.1-6.1 10.1-6.3 15.1" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="17.8" cy="14.1" rx="2.2" ry="3.4" transform="rotate(28 17.8 14.1)" fill="#fff" fill-opacity=".92"/>
+          <path d="M31.8 42.4c-1.5 3.5-4.1 5.4-7.5 5.8" fill="none" stroke="#eaffff" stroke-opacity=".48" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
       </button>
     </div>
-    <div class="liquid-nav__hint" aria-hidden="true"><span>SECTIONS</span><span class="liquid-nav__hint-line"></span></div>
   </div>
 </nav>
 
@@ -451,7 +466,7 @@ if(weak)location.replace("lite.html?auto=1");
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js"></script>
 <script src="js/main.js"></script>
 <script src="js/glass.js"></script>
-<script src="js/liquid-navigation.js"></script>
+<script src="js/liquid-navigation.js" defer></script>
 <!-- الشات بوت الذكي: زرار عايم + نافذة شات، الكود بتاعه كله في الملف ده لوحده -->
 <script src="js/chat-widget.js"></script>
 </body>

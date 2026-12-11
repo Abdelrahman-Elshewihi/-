@@ -186,6 +186,7 @@ footer small{display:block;width:100%;color:var(--faint);font-size:13px}
 body.lite-custom-cursor,body.lite-custom-cursor a,body.lite-custom-cursor button{cursor:none!important}
 body.lite-custom-cursor #liteCursorOrb{display:block}
 @media(hover:none),(pointer:coarse){#liteCursorToggle{display:none}}
+.projects-state{grid-column:1/-1;padding:24px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:16px}.copyright-notice{margin-top:8px}.copyright-notice a{text-decoration:underline;text-underline-offset:3px}@media(max-width:640px){main > section .wrap,footer .wrap{padding-right:52px}}
 </style>
 <link rel="stylesheet" href="css/liquid-navigation.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -292,30 +293,44 @@ body.lite-custom-cursor #liteCursorOrb{display:block}
   </section>
 </main>
 
-<!-- ELSHEWIHI — LIQUID GLASS SECTION NAVIGATION -->
+<!-- ELSHEWIHI — COMPACT LIQUID SECTION NAVIGATION -->
 <nav class="liquid-nav" data-liquid-navigation aria-label="Page sections">
   <div class="liquid-nav__shell">
     <div class="liquid-nav__track">
       <span class="liquid-nav__spine" aria-hidden="true"></span>
       <ol class="liquid-nav__items">
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الرئيسية" data-en="Home" href="#hero"><span class="liquid-nav__label">الرئيسية</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="من أنا" data-en="About" href="#about"><span class="liquid-nav__label">من أنا</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="المهارات" data-en="Skills" href="#skills"><span class="liquid-nav__label">المهارات</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الأعمال" data-en="Work" href="#projects"><span class="liquid-nav__label">الأعمال</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
-        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="تواصل" data-en="Contact" href="#contact"><span class="liquid-nav__label">تواصل</span><i class="liquid-nav__dot" aria-hidden="true"></i></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الرئيسية" data-en="Home" href="#hero" aria-label="الرئيسية"><span class="liquid-nav__label">الرئيسية</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="من أنا" data-en="About" href="#about" aria-label="من أنا"><span class="liquid-nav__label">من أنا</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="المهارات" data-en="Skills" href="#skills" aria-label="المهارات"><span class="liquid-nav__label">المهارات</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="الأعمال" data-en="Work" href="#projects" aria-label="الأعمال"><span class="liquid-nav__label">الأعمال</span></a></li>
+        <li class="liquid-nav__item"><a class="liquid-nav__link" data-ar="تواصل" data-en="Contact" href="#contact" aria-label="تواصل"><span class="liquid-nav__label">تواصل</span></a></li>
       </ol>
       <span class="liquid-nav__ripple" aria-hidden="true"></span>
       <button class="liquid-nav__thumb" type="button" role="slider" aria-orientation="vertical"
         aria-label="اسحب للتنقل بين أقسام الموقع" aria-controls="main"
         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="liquid-nav__glass" aria-hidden="true">
-          <span class="liquid-nav__fluid"></span>
-          <span class="liquid-nav__specular"></span>
-          <span class="liquid-nav__highlight"></span>
-        </span>
+        <svg class="liquid-nav__drop" viewBox="0 0 48 60" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="ln-drop-fill" x1="9" y1="5" x2="39" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".92"/>
+              <stop offset=".24" stop-color="#b9f7ff" stop-opacity=".76"/>
+              <stop offset=".62" stop-color="#37c9f5" stop-opacity=".78"/>
+              <stop offset="1" stop-color="#0875c8" stop-opacity=".94"/>
+            </linearGradient>
+            <linearGradient id="ln-drop-core" x1="16" y1="16" x2="33" y2="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#eaffff" stop-opacity=".86"/>
+              <stop offset=".4" stop-color="#3edcff" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#0068c5" stop-opacity=".16"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 2.8C20.2 10.1 7.1 25.4 7.1 36.1c0 11 7.3 19 16.9 19s16.9-8 16.9-19C40.9 25.4 27.8 10.1 24 2.8Z" fill="url(#ln-drop-fill)" stroke="#eaffff" stroke-opacity=".92" stroke-width="1.35"/>
+          <path d="M24 7.5C20.8 14 10.4 27.1 10.4 36.1c0 8.7 5.7 15.4 13.6 15.4 7.9 0 13.6-6.7 13.6-15.4 0-9-10.4-22.1-13.6-28.6Z" fill="url(#ln-drop-core)"/>
+          <path d="M18.1 17.4c-3.5 5.1-6.1 10.1-6.3 15.1" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="17.8" cy="14.1" rx="2.2" ry="3.4" transform="rotate(28 17.8 14.1)" fill="#fff" fill-opacity=".92"/>
+          <path d="M31.8 42.4c-1.5 3.5-4.1 5.4-7.5 5.8" fill="none" stroke="#eaffff" stroke-opacity=".48" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
       </button>
     </div>
-    <div class="liquid-nav__hint" aria-hidden="true"><span>SECTIONS</span><span class="liquid-nav__hint-line"></span></div>
   </div>
 </nav>
 
@@ -324,6 +339,7 @@ body.lite-custom-cursor #liteCursorOrb{display:block}
     <a href="#main" class="logo"><span class="dot"></span> Abdelrahman Walid Elshewihi</a>
     <div class="fl"><a href="https://wa.me/201025857442" target="_blank" rel="noopener">WhatsApp</a><a href="#about" data-i18n="navAbout">نبذة</a><a href="#projects" data-i18n="navProjects">الأعمال</a></div>
     <small data-i18n="footNote"></small>
+    <small class="copyright-notice">© 2026 Abdelrahman Walid Elshewihi. All rights reserved. · <a href="COPYRIGHT.md">حقوق الملكية</a></small>
   </div>
 </footer>
 
@@ -521,6 +537,6 @@ load();
  addEventListener("mousemove",e=>{x=e.clientX;y=e.clientY;if(!raf){raf=true;requestAnimationFrame(()=>{orb.style.left=x+"px";orb.style.top=y+"px";raf=false})}},{passive:true});
 })();
 </script>
-<script src="js/liquid-navigation.js"></script>
+<script src="js/liquid-navigation.js" defer></script>
 </body>
 </html>
