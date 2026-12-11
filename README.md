@@ -175,3 +175,10 @@ vercel dev
 ### Validation
 
 Run JavaScript syntax checks with `node --check` on files in `js/` and serve the project over HTTP (not `file://`) before browser testing. Confirm both `index.html` and `lite.html`, both language directions, project filters, modal media, chat, and the section navigator. A 60 FPS target must be confirmed with real-device/browser performance profiling; source code alone cannot certify a frame rate.
+
+---
+## v40-final — install, run, deploy
+**Run locally:** no build step. `python3 -m http.server 8000` in this folder → http://localhost:8000 (use `?` nothing; set `localStorage.mode='pro'` to force the Interactive page).
+**Deploy:** push this folder's contents to the **root** of the GitHub repo connected to the *test* Vercel project (`tagarub.vercel.app`) first. Verify, then promote. Do **not** push to the official project without approval.
+**Env vars (Vercel):** see `دليل-تفعيل-لوحة-التحكم.md` and `api/*.js` (chat + CMS auth).
+**Docs:** `QA-REPORT.md`, `CHANGELOG-v40-final.md`, `COPYRIGHT.md`, `docs/history/`.
