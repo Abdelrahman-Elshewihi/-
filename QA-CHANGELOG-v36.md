@@ -25,3 +25,17 @@
 - Implemented drag-to-scroll, click-to-section, scroll synchronization, droplet velocity deformation, arrival ripple and responsive labels.
 - Added keyboard operation, accessible anchors, reduced-motion handling and a native-scroll fallback.
 - Reused Lenis/GSAP and removed duplicate Lenis RAF scheduling.
+
+## v38 — Liquid Glass Navigation refinement
+- Reworked the navigation visual language around translucent optical glass, layered specular highlights and a compact glass-fluid handle inspired by the supplied Liquid Glass references.
+- Fixed physical placement: the rail is anchored to the viewport's RIGHT edge regardless of RTL/LTR document direction.
+- Restored readable section labels on mobile instead of reducing the rail to unlabeled dots.
+- Rebuilt the motion loop as a damped spring with velocity-aware stretch/squash, while keeping pointer tracking and scroll synchronization lightweight.
+- Dragging, click-to-section, native scrolling, keyboard controls, reduced-motion behavior and the existing Lenis instance remain supported.
+- Replaced the previous flat SVG droplet thumb with a layered CSS glass object; no additional animation dependency was introduced.
+
+## v38 verification
+- JavaScript syntax check passed for `js/liquid-navigation.js`.
+- Both HTML documents contain one navigation component and all five target section IDs.
+- Static checks confirm the navigation stylesheet and script are linked in both page variants.
+- Browser-based visual/performance profiling could not be completed in this environment. 60 FPS remains a target to verify on real devices, not a measured claim.
