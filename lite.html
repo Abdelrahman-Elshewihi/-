@@ -28,7 +28,7 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(37,99,235,.55);outli
 .skip:focus{top:10px}
 
 /* nav */
-.nav{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9000;width:max-content;max-width:calc(100vw - 16px);background:rgba(244,247,251,.88);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);border:1px solid rgba(37,99,235,.14);border-radius:999px;box-shadow:0 12px 34px rgba(15,23,42,.12)}
+.nav{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);transition:transform .42s cubic-bezier(.22,.75,.2,1),opacity .32s ease;z-index:9000;width:max-content;max-width:calc(100vw - 16px);background:rgba(244,247,251,.88);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);border:1px solid rgba(37,99,235,.14);border-radius:999px;box-shadow:0 12px 34px rgba(15,23,42,.12)}
 .nav .wrap{display:flex;align-items:center;gap:10px;height:58px;padding-inline:12px}
 .logo{display:flex;align-items:center;gap:9px;font-weight:700;margin-inline-end:auto}
 .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#14b8a6)}
@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(37,99,235,.55);outli
 .pill.mode b{color:#e8c46a}
 .pill.mode:hover{background:#14203a;color:#fff}
 @media(max-width:700px){.links{display:none}.nav .wrap{height:52px;gap:6px;padding-inline:8px}.logo{font-size:14px}.pill{height:31px;padding:0 10px}}
-@media(max-width:430px){.pill.mode .lbl{display:none}.pill.mode{padding:0 11px}}
+@media(max-width:430px){.pill.mode .lbl{display:none}.pill.mode{padding:0 11px}}\n.nav.hide{transform:translate3d(-50%,-155%,0);opacity:0;pointer-events:none}
 
 /* notice */
 .note{background:#e3edff;border-bottom:1px solid rgba(37,99,235,.2);font-size:14px;display:none}
@@ -525,6 +525,25 @@ load();
  btn.addEventListener("click",()=>set(!enabled));
  let x=innerWidth/2,y=innerHeight/2,raf=false;
  addEventListener("mousemove",e=>{x=e.clientX;y=e.clientY;if(!raf){raf=true;requestAnimationFrame(()=>{orb.style.left=x+"px";orb.style.top=y+"px";raf=false})}},{passive:true});
+})();
+</script>
+<script>
+(function(){
+ const nav=document.querySelector(".nav"); if(!nav)return;
+ let prev=Math.max(0,scrollY),sum=0,lastDir=0,queued=false;
+ addEventListener("scroll",()=>{
+  if(queued)return;queued=true;
+  requestAnimationFrame(()=>{
+   const y=Math.max(0,scrollY),d=y-prev;
+   if(Math.abs(d)>1.5){
+    const dir=Math.sign(d);if(dir!==lastDir)sum=0;sum+=d;lastDir=dir;
+    if(y<96){nav.classList.remove("hide");sum=0}
+    else if(sum>9){nav.classList.add("hide");sum=0}
+    else if(sum< -9){nav.classList.remove("hide");sum=0}
+   }
+   prev=y;queued=false;
+  });
+ },{passive:true});
 })();
 </script>
 <script src="js/liquid-navigation.js" defer></script>
