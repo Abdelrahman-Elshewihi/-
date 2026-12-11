@@ -413,7 +413,7 @@ footer small{font-family:var(--font-mono); font-size:11px; color:var(--text-fain
    ANIMATED SCROLL BACKGROUND (parallax orbs)
 ===================================================== */
 .bg-layer{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;}
-.bg-orb{position:absolute; border-radius:50%; filter:blur(70px); opacity:.55; will-change:transform;}
+.bg-orb{position:absolute; border-radius:50%; opacity:.55; will-change:transform;} /* v40-final: gradient already fades to transparent; the extra blur(70px) cost >50% of frame time */
 .bg-orb.o1{width:520px; height:520px; top:-10%; left:-8%; background:radial-gradient(circle,rgba(63,169,255,.35),transparent 70%);}
 .bg-orb.o2{width:460px; height:460px; top:35%; right:-10%; background:radial-gradient(circle,rgba(34,224,224,.28),transparent 70%);}
 .bg-orb.o3{width:400px; height:400px; bottom:-8%; left:20%; background:radial-gradient(circle,rgba(124,156,255,.24),transparent 70%);}
