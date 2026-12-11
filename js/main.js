@@ -469,14 +469,20 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
 let lenis;
 if(!prefersReduced && window.Lenis){
   lenis = new Lenis({ duration:1.05, easing:(t)=>1-Math.pow(1-t,3) });
-  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
-  requestAnimationFrame(raf);
-  if(window.ScrollTrigger){
+  window.portfolioLenis = lenis;
+  if(window.ScrollTrigger && window.gsap){
     lenis.on("scroll", ScrollTrigger.update);
+    // GSAP owns the animation clock when ScrollTrigger is active.
     gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
     gsap.ticker.lagSmoothing(0);
+  }else{
+    // Use a standalone RAF only when GSAP ScrollTrigger is unavailable.
+    function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
   }
 }
+
+if(!window.portfolioLenis) window.portfolioLenis = null;
 
 // Floating navigation: remains visible in both scroll directions.
 (function navScroll(){
