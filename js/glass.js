@@ -1,128 +1,87 @@
-/* ELSHEWIHI GLASS UI — v35
-   Adds the decorative glass layer once. No pointer, touch,
-   mousemove, or device-orientation tracking is used. */
-(function () {
+/* Liquid navigation/filter indicator — visual helper only.
+   Optical refraction itself is provided by js/optical-glass.js. */
+(() => {
   "use strict";
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const D = document;
+  const springs = [];
+  const painters = [];
+  let running = false;
+  let last = 0;
 
-  var doc = document;
-  var root = doc.documentElement;
-  var selector = ".navbar, .nav-btn, .chat-fab, .avatar-tag, .modal-close";
-
-  /* Chromium-only optional displacement map.
-     Browsers without support keep the regular CSS glass blur. */
-  var isChromium = /(?:Chrome|Chromium|Edg)\//.test(navigator.userAgent) &&
-                   !/(?:OPR|Opera)\//.test(navigator.userAgent);
-
-  function addRefractionFilter() {
-    if (!isChromium || !doc.body || !doc.createElementNS) return;
-
-    try {
-      var size = 160;
-      var canvas = doc.createElement("canvas");
-      canvas.width = canvas.height = size;
-      var ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      var pixels = ctx.createImageData(size, size);
-      for (var y = 0; y < size; y++) {
-        for (var x = 0; x < size; x++) {
-          var u = (x / (size - 1)) * 2 - 1;
-          var v = (y / (size - 1)) * 2 - 1;
-          var radius = Math.pow(
-            Math.pow(Math.abs(u), 4) + Math.pow(Math.abs(v), 4), .25
-          ) || 1e-6;
-          var t = Math.max(0, Math.min(1, (radius - .6) / .4));
-          var eased = t * t * (3 - 2 * t);
-          var index = (x + y * size) * 4;
-
-          pixels.data[index] = 128 + 127 * (-u / radius * eased);
-          pixels.data[index + 1] = 128 + 127 * (-v / radius * eased);
-          pixels.data[index + 2] = 128;
-          pixels.data[index + 3] = 255;
-        }
+  function spring(k = 210, c = 18) {
+    const s = { x: 0, target: 0, v: 0, k: RM ? 900 : k, c: RM ? 60 : c };
+    springs.push(s);
+    return s;
+  }
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, .034) / 2;
+    last = now;
+    let active = false;
+    for (const s of springs) {
+      if (Math.abs(s.x - s.target) < .05 && Math.abs(s.v) < .5) {
+        s.x = s.target; s.v = 0; continue;
       }
-      ctx.putImageData(pixels, 0, 0);
-
-      var svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("width", "0");
-      svg.setAttribute("height", "0");
-      svg.setAttribute("aria-hidden", "true");
-      svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
-
-      var filter = doc.createElementNS("http://www.w3.org/2000/svg", "filter");
-      filter.setAttribute("id", "gl-rf");
-      filter.setAttribute("x", "0");
-      filter.setAttribute("y", "0");
-      filter.setAttribute("width", "1");
-      filter.setAttribute("height", "1");
-      filter.setAttribute("color-interpolation-filters", "sRGB");
-
-      var image = doc.createElementNS("http://www.w3.org/2000/svg", "feImage");
-      image.setAttribute("x", "0");
-      image.setAttribute("y", "0");
-      image.setAttribute("width", "1");
-      image.setAttribute("height", "1");
-      image.setAttribute("preserveAspectRatio", "none");
-      image.setAttribute("result", "map");
-      image.setAttribute("href", canvas.toDataURL("image/png"));
-
-      var displacement = doc.createElementNS("http://www.w3.org/2000/svg", "feDisplacementMap");
-      displacement.setAttribute("in", "SourceGraphic");
-      displacement.setAttribute("in2", "map");
-      displacement.setAttribute("scale", "24");
-      displacement.setAttribute("xChannelSelector", "R");
-      displacement.setAttribute("yChannelSelector", "G");
-
-      filter.appendChild(image);
-      filter.appendChild(displacement);
-      svg.appendChild(filter);
-      doc.body.appendChild(svg);
-      root.classList.add("rf");
-    } catch (error) {
-      /* Refraction is an enhancement, never a dependency. */
+      active = true;
+      for (let i = 0; i < 2; i++) {
+        s.v += (-s.k * (s.x - s.target) - s.c * s.v) * dt;
+        s.x += s.v * dt;
+      }
     }
+    painters.forEach(p => p());
+    running = active;
+    if (active) requestAnimationFrame(tick);
+  }
+  function animate() {
+    if (running || RM) return;
+    running = true; last = performance.now();
+    requestAnimationFrame(tick);
   }
 
-  function skin(element) {
-    if (element.querySelector(":scope > .gl")) return;
+  function installPill(root, selector, hover = true) {
+    if (!root || root.querySelector(":scope > .gl-ind")) return;
+    const indicator = D.createElement("i");
+    indicator.className = "gl-ind";
+    indicator.setAttribute("aria-hidden", "true");
+    root.insertBefore(indicator, root.firstChild);
 
-    var computed = window.getComputedStyle(element);
-    if (computed.position === "static") {
-      element.style.position = "relative";
-    }
+    const X = spring(), W = spring();
+    let initialized = false;
+    const paint = () => {
+      const stretch = Math.min(Math.abs(X.v) / 3500, .18);
+      indicator.style.width = `${W.x * (1 + stretch)}px`;
+      indicator.style.transform = `translate3d(${X.x - W.x * stretch / 2}px,0,0) scaleY(${1 - stretch * .45})`;
+    };
+    painters.push(paint);
 
-    var layer = doc.createElement("span");
-    layer.className = "gl";
-    layer.setAttribute("aria-hidden", "true");
-    element.appendChild(layer);
-  }
+    const current = () => root.querySelector(`${selector}.active,${selector}[aria-selected="true"]`);
+    const moveTo = element => {
+      if (!element) { indicator.classList.remove("on"); return; }
+      X.target = element.offsetLeft;
+      W.target = element.offsetWidth;
+      if (!initialized) {
+        X.x = X.target; W.x = W.target; initialized = true; paint();
+      } else animate();
+      indicator.classList.add("on");
+    };
 
-  function applyGlass() {
-    var elements = doc.querySelectorAll(selector);
-    for (var i = 0; i < elements.length; i++) skin(elements[i]);
-    addRefractionFilter();
-  }
-
-  if (doc.readyState === "loading") {
-    doc.addEventListener("DOMContentLoaded", applyGlass, { once: true });
-  } else {
-    applyGlass();
-  }
-
-  /* Re-apply to glass controls added later, without tracking pointer input. */
-  if ("MutationObserver" in window && doc.documentElement) {
-    var observer = new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(function (node) {
-          if (node.nodeType !== 1) return;
-          if (node.matches && node.matches(selector)) skin(node);
-          if (node.querySelectorAll) {
-            var nested = node.querySelectorAll(selector);
-            for (var i = 0; i < nested.length; i++) skin(nested[i]);
-          }
-        });
-      });
+    root.addEventListener("pointerover", event => {
+      const element = event.target.closest(selector);
+      if (element && hover) moveTo(element);
     });
-    observer.observe(doc.documentElement, { childList: true, subtree: true });
+    root.addEventListener("pointerleave", () => moveTo(current()));
+    new MutationObserver(() => moveTo(current())).observe(root, {
+      attributes: true, subtree: true, attributeFilter: ["class", "aria-selected"]
+    });
+    addEventListener("resize", () => moveTo(current()));
+    setTimeout(() => moveTo(current()), 300);
+    D.fonts?.ready?.then(() => moveTo(current()));
   }
+
+  const boot = () => {
+    installPill(D.querySelector(".nav-links"), "a");
+    installPill(D.getElementById("filterBar"), ".filter-btn", false);
+  };
+  boot();
+  new MutationObserver(boot).observe(D.body, { childList: true, subtree: true });
 })();

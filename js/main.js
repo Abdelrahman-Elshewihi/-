@@ -123,7 +123,6 @@ function renderProjects(){
     image.src = project.image || (project.video ? `https://img.youtube.com/vi/${project.video}/hqdefault.jpg` : "");
     image.alt = getLocalized(project.title);
     image.loading = "lazy";
-    image.decoding = "async";
 
     media.appendChild(image);
 
@@ -303,15 +302,14 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
 ===================================================== */
 function setTheme(mode){
   document.documentElement.setAttribute("data-theme", mode);
-  try { localStorage.setItem("theme", mode); } catch(e) { /* Storage may be unavailable; visual theme still works. */ }
+  localStorage.setItem("theme", mode);
 }
 document.getElementById("themeToggle").addEventListener("click", ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
   setTheme(cur==="dark" ? "light" : "dark");
 });
 (function initTheme(){
-  let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch(e) {}
+  const saved = localStorage.getItem("theme");
   const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   setTheme(saved || (prefersLight ? "light" : "dark"));
 })();
@@ -321,12 +319,12 @@ document.getElementById("themeToggle").addEventListener("click", ()=>{
 ===================================================== */
 document.getElementById("langToggle").addEventListener("click", ()=>{
   LANG = LANG==="ar" ? "en" : "ar";
-  try { localStorage.setItem("lang", LANG); } catch(e) {}
+  localStorage.setItem("lang", LANG);
   applyI18n();
   renderProjects();
 });
 (function initLang(){
-  try { LANG = localStorage.getItem("lang") || "ar"; } catch(e) { LANG = "ar"; }
+  LANG = localStorage.getItem("lang") || "ar";
 })();
 
 /* =====================================================
@@ -360,33 +358,10 @@ document.querySelectorAll("a, button, .proj-card, .chip, .bento-card").forEach(e
    Desktop: hide the native pointer and keep only the interactive ring.
 ===================================================== */
 const isTouch = window.matchMedia("(hover:none), (pointer:coarse)").matches;
-const cursorToggle = document.getElementById("cursorToggle");
-const ring = document.querySelector(".cursor-ring");
-const CURSOR_KEY = "portfolio-cursor";
-function applyCursorMode(mode){
-  const custom = mode === "custom" && !isTouch;
-  document.body.classList.toggle("no-cursor", !custom);
-  document.body.classList.toggle("classic-cursor", !custom);
-  if(cursorToggle){
-    cursorToggle.setAttribute("aria-pressed", String(custom));
-    cursorToggle.title = custom ? "تعطيل المؤشر الدائري" : "تفعيل المؤشر الدائري";
-    cursorToggle.setAttribute("aria-label", custom ? "تعطيل المؤشر الدائري واستخدام المؤشر التقليدي" : "تفعيل المؤشر الدائري");
-    cursorToggle.innerHTML = custom ? '<span aria-hidden="true">◎</span>' : '<span aria-hidden="true">↖</span>';
-  }
-  try{ localStorage.setItem(CURSOR_KEY, custom ? "custom" : "classic"); }catch(e){}
-}
-let savedCursor = "custom";
-try{ savedCursor = localStorage.getItem(CURSOR_KEY) || "custom"; }catch(e){}
-applyCursorMode(savedCursor);
-if(cursorToggle){
-  cursorToggle.addEventListener("click", ()=>{
-    const active = !document.body.classList.contains("no-cursor");
-    applyCursorMode(active ? "classic" : "custom");
-  });
-}
 if(isTouch){
   document.body.classList.add("no-cursor");
-}else if(ring && !document.body.classList.contains("no-cursor")){
+}else{
+  const ring = document.querySelector(".cursor-ring");
   let mx = innerWidth / 2;
   let my = innerHeight / 2;
   let rx = mx;
@@ -468,90 +443,25 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
 
 let lenis;
 if(!prefersReduced && window.Lenis){
-  lenis = new Lenis({
-    duration: 0.9,
-    easing: t => 1 - Math.pow(1 - t, 3),
-    smoothWheel: true,
-    syncTouch: false
-  });
-
-  // Expose the single shared instance to the section navigator.
-  // The navigator must never create a second scroll engine.
-  window.portfolioLenis = lenis;
-
-  if(window.gsap && window.gsap.ticker){
-    if(window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
-
-    // One animation clock only: GSAP ticker drives Lenis.
-    const updateLenis = time => lenis.raf(time * 1000);
-    gsap.ticker.add(updateLenis);
+  lenis = new Lenis({ duration:1.05, easing:(t)=>1-Math.pow(1-t,3) });
+  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  if(window.ScrollTrigger){
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
     gsap.ticker.lagSmoothing(0);
-
-    window.addEventListener("pagehide", () => {
-      gsap.ticker.remove(updateLenis);
-      lenis.destroy();
-      if(window.portfolioLenis === lenis) delete window.portfolioLenis;
-    }, { once: true });
-  } else {
-    let lenisRaf = 0;
-    const updateLenis = time => {
-      if(!lenis) return;
-      lenis.raf(time);
-      lenisRaf = requestAnimationFrame(updateLenis);
-    };
-    lenisRaf = requestAnimationFrame(updateLenis);
-
-    window.addEventListener("pagehide", () => {
-      cancelAnimationFrame(lenisRaf);
-      lenis.destroy();
-      if(window.portfolioLenis === lenis) delete window.portfolioLenis;
-    }, { once: true });
   }
-} else {
-  window.portfolioLenis = null;
 }
 
-// Direction-aware floating navigation: hide on deliberate downward scroll,
- // reveal immediately on upward intent, and keep visible near the page top.
+// navbar hide on scroll down
 (function navScroll(){
   const nav = document.getElementById("navbar");
-  if(!nav) return;
-  nav.classList.remove("hide");
-  let ticking = false;
-  let previousY = Math.max(0, window.scrollY || 0);
-  let accumulated = 0;
-  const threshold = 9;
-  const topGuard = 96;
+  let lastY = 0;
   window.addEventListener("scroll", ()=>{
-    if(ticking) return;
-    ticking = true;
-    requestAnimationFrame(()=>{
-      const y = Math.max(0, window.scrollY || 0);
-      const delta = y - previousY;
-      nav.classList.toggle("scrolled", y > 24);
-
-      // Ignore tiny trackpad jitter; reset accumulation when direction changes.
-      if (Math.abs(delta) > 1.5) {
-        const direction = Math.sign(delta);
-        if (navScroll.lastDirection !== direction) accumulated = 0;
-        accumulated += delta;
-        navScroll.lastDirection = direction;
-        if (y <= topGuard) {
-          nav.classList.remove("hide");
-          accumulated = 0;
-        } else if (accumulated > threshold) {
-          nav.classList.add("hide");
-          accumulated = 0;
-        } else if (accumulated < -threshold) {
-          nav.classList.remove("hide");
-          accumulated = 0;
-        }
-      }
-      previousY = y;
-      ticking = false;
-    });
+    const y = window.scrollY;
+    if(y > lastY && y > 120) nav.classList.add("hide"); else nav.classList.remove("hide");
+    lastY = y;
   }, {passive:true});
-  nav.classList.toggle("scrolled", previousY > 24);
 })();
 
 // animated parallax background orbs
@@ -579,74 +489,40 @@ if(!prefersReduced && window.Lenis){
     });
   }
 
-  // Event-driven mouse drift: do not write transforms on every GSAP tick
-  // while the pointer is stationary. quickSetter preserves the ScrollTrigger Y transform.
-  if(window.gsap && typeof gsap.quickSetter === "function"){
-    const setters = orbs
-      .filter(o => o.el)
-      .map(o => ({ setX: gsap.quickSetter(o.el, "x", "px"), driftX: o.driftX }));
-    const pointerController = new AbortController();
-    const updateDrift = e => {
-      if (e.pointerType && e.pointerType !== "mouse") return;
-      const nx = e.clientX / Math.max(1, innerWidth) - 0.5;
-      setters.forEach(item => item.setX(nx * item.driftX));
-    };
-    window.addEventListener("pointermove", updateDrift, {
-      passive: true,
-      signal: pointerController.signal
+  // gentle mouse-follow drift on top of the scroll transform
+  if(window.gsap){
+    gsap.ticker.add(()=>{
+      orbs.forEach(o=>{
+        gsap.set(o.el, { x: mx * o.driftX });
+      });
     });
-    window.addEventListener("pointerleave", () => {
-      setters.forEach(item => item.setX(0));
-    }, { passive: true, signal: pointerController.signal });
-    window.addEventListener("pagehide", () => pointerController.abort(), { once: true });
   }
 })();
 
-// Motion is progressive enhancement: the page content is visible by default.
-// Animate only when the required libraries exist and the visitor allows motion.
-if (window.gsap && !prefersReduced) {
-  gsap.fromTo(".hero-title .line span", { yPercent:110 }, {
-    yPercent:0, duration:1, ease:"power4.out", stagger:.1, delay:.35
-  });
-  if (document.querySelector(".hero-sub, .hero-cta-row")) {
-    gsap.fromTo(".hero-sub, .hero-cta-row", {opacity:0, y:18}, {
-      opacity:1, y:0, duration:.9, ease:"power3.out", stagger:.12, delay:.6
+// hero title reveal
+if(window.gsap){
+  gsap.to(".hero-title .line span", { y:0, duration:1, ease:"power4.out", stagger:.1, delay:.35 });
+  if(document.querySelector(".hero-sub, .hero-cta-row")) gsap.fromTo(".hero-sub, .hero-cta-row", {opacity:0, y:18}, {opacity:1, y:0, duration:.9, ease:"power3.out", stagger:.12, delay:.6});
+  gsap.fromTo(".hero-avatar-wrap", {opacity:0, scale:.9}, {opacity:1, scale:1, duration:1, ease:"power3.out", delay:.4});
+
+  // reveal on scroll
+  document.querySelectorAll(".reveal").forEach(el=>{
+    gsap.fromTo(el, {opacity:0, y:28}, {
+      opacity:1, y:0, duration:.9, ease:"power3.out",
+      scrollTrigger:{ trigger:el, start:"top 88%" }
     });
-  }
-  gsap.fromTo(".hero-avatar-wrap", {opacity:0, scale:.9}, {
-    opacity:1, scale:1, duration:1, ease:"power3.out", delay:.4
   });
 
-  const revealItems = document.querySelectorAll(".reveal");
-  if (window.ScrollTrigger) {
-    revealItems.forEach(el => {
-      gsap.fromTo(el, {opacity:0, y:28}, {
-        opacity:1, y:0, duration:.72, ease:"power3.out",
-        clearProps:"transform",
-        scrollTrigger:{ trigger:el, start:"top 88%", once:true }
-      });
-    });
-  } else {
-    gsap.fromTo(revealItems, {opacity:0, y:18}, {
-      opacity:1, y:0, duration:.55, ease:"power2.out", stagger:.035,
-      clearProps:"all"
-    });
-  }
-
-  document.querySelectorAll(".blueprint path.draw").forEach(path => {
-    if (window.ScrollTrigger) {
-      gsap.to(path, {strokeDashoffset:0, duration:1.3, ease:"power2.out",
-        scrollTrigger:{trigger:path, start:"top 90%", once:true}});
-    } else {
-      gsap.to(path, {strokeDashoffset:0, duration:.8, ease:"power2.out"});
-    }
+  // blueprint draw
+  document.querySelectorAll(".blueprint path.draw").forEach(path=>{
+    gsap.to(path, { strokeDashoffset:0, duration:1.6, ease:"power2.out",
+      scrollTrigger:{ trigger:path, start:"top 90%" } });
   });
-} else {
-  document.querySelectorAll(".reveal").forEach(el => {
+}
+
+if(!window.gsap){
+  document.querySelectorAll(".reveal").forEach(el=>{
     el.style.opacity = "1";
-    el.style.transform = "none";
-  });
-  document.querySelectorAll(".hero-title .line span").forEach(el => {
     el.style.transform = "none";
   });
 }
@@ -688,15 +564,4 @@ fetch("data/projects.json", { cache: "no-cache" })
   })
   .catch(error => {
     console.error("Could not load projects:", error);
-    const grid = document.getElementById("projectsGrid");
-    if (grid) {
-      grid.innerHTML = "";
-      const state = document.createElement("p");
-      state.className = "projects-state projects-state--error";
-      state.setAttribute("role", "status");
-      state.textContent = LANG === "ar"
-        ? "تعذّر تحميل الأعمال حاليًا. حدّث الصفحة وحاول مرة أخرى."
-        : "Projects could not be loaded. Please refresh and try again.";
-      grid.appendChild(state);
-    }
   });
