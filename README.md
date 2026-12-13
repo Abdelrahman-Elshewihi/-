@@ -143,42 +143,26 @@ vercel dev
 - للتأكد إن الـAPK منشور: افتح `/downloads/Pharmacy_Shelves.apk` على موقعك؛ لو التحميل بدأ يبقى تمام، ولو ظهرت 404 يبقى الملف مش داخل النشر الحالي.
 
 
-## Version 35 — Glass UI
-- Added reusable glass effect files: `css/glass.css` and `js/glass.js`.
-- Removed pointer/finger-following light completely; the glass highlight is static.
-- Added responsive sticky modal close button and optional Chromium refraction enhancement.
-- See `GLASS-UI-GUIDE.md` for reuse instructions.
+## Optical Liquid Glass (V32 Optical Edition)
 
+The portfolio now uses the real WebGL/GLSL renderer from `@ybouane/liquidglass`
+for selected interface surfaces. The integration is loaded from jsDelivr in
+`js/optical-glass.js`; no build step is required.
 
-## v37 — Signature Liquid Navigation
+- `css/optical-glass.css`: layout, canvas layering, legibility and fallback styling.
+- `js/optical-glass.js`: creates separate capture roots for project cards, skill
+  groups, bento cards, filters, contact panel, avatar tag, navigation controls, skill chips,
+  and modal. The lightweight page gets its own smaller set of capture roots.
+- `js/glass.js`: retains the existing spring indicator for navigation and filters;
+  the previous CSS-only faux-glass overlays have been removed to avoid stacking
+  them over the WebGL result.
 
-- Added a fixed right-side liquid navigation rail to both `index.html` (Interactive) and `lite.html` (Smooth).
-- Sections are mapped to the real page anchors: Hero, About, Skills, Projects and Contact.
-- Supports normal-scroll synchronization, draggable droplet navigation, clickable section links, keyboard navigation, Arabic/English labels, mobile layout and reduced-motion preferences.
-- Component files: `css/liquid-navigation.css` and `js/liquid-navigation.js`.
-- The component reuses the existing Lenis instance through `window.portfolioLenis`; no additional animation library was added.
-- Lenis now uses one animation clock (GSAP ticker when ScrollTrigger is active, standalone RAF otherwise) to avoid duplicate RAF updates.
+The library requires WebGL 1.0, Canvas 2D and SVG `foreignObject`. If WebGL is
+unavailable, the page keeps the CSS surface fallback and the rest of the site
+remains usable. The live dependency is MIT-licensed; see
+https://github.com/ybouane/liquidglass for its source and API documentation.
 
-
----
-
-## v39 — Reliability and Compact Liquid Navigation
-
-- The section navigator is a narrow right-edge rail; labels appear contextually rather than reserving a wide sidebar.
-- The rail uses physical `right` positioning so RTL layout does not mirror it to the left.
-- Dragging is direct-manipulation (1:1 pointer tracking); spring interpolation is used only when the pointer is not held.
-- Scroll synchronization reuses the page's existing Lenis instance when available and falls back to native scrolling.
-- Essential content is visible by default. GSAP reveal effects are progressive enhancements and respect `prefers-reduced-motion`.
-- Project-loading failures display an inline status instead of leaving an empty work section.
-- `COPYRIGHT.md` documents original project ownership and distinguishes third-party materials.
-
-### Validation
-
-Run JavaScript syntax checks with `node --check` on files in `js/` and serve the project over HTTP (not `file://`) before browser testing. Confirm both `index.html` and `lite.html`, both language directions, project filters, modal media, chat, and the section navigator. A 60 FPS target must be confirmed with real-device/browser performance profiling; source code alone cannot certify a frame rate.
-
----
-## v40-final — install, run, deploy
-**Run locally:** no build step. `python3 -m http.server 8000` in this folder → http://localhost:8000 (use `?` nothing; set `localStorage.mode='pro'` to force the Interactive page).
-**Deploy:** push this folder's contents to the **root** of the GitHub repo connected to the *test* Vercel project (`tagarub.vercel.app`) first. Verify, then promote. Do **not** push to the official project without approval.
-**Env vars (Vercel):** see `دليل-تفعيل-لوحة-التحكم.md` and `api/*.js` (chat + CMS auth).
-**Docs:** `QA-REPORT.md`, `CHANGELOG-v40-final.md`, `COPYRIGHT.md`, `docs/history/`.
+Performance note: glass elements are grouped into shallow roots rather than
+creating a WebGL instance per card. Project cards are reinitialized only when
+the filtered card set is replaced. Avoid adding `data-dynamic` unless content
+actually changes every frame.
