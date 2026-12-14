@@ -1393,7 +1393,7 @@ html[data-theme="light"] .nav-cta{ background:rgba(17,24,39,.84) !important; }
 html[data-theme="light"] .filter-bar .gl-ind{ background:rgba(37,99,235,.14); }
 
 /* زرار الإغلاق عائم فوق التفاصيل */
-.modal-overlay .modal-close{ position:fixed; top:calc(env(safe-area-inset-top, 0px) + 16px); left:16px; right:auto; z-index:2100; width:46px; height:46px; }
+.modal-overlay .modal-close{ position:fixed; top:calc(env(safe-area-inset-top, 0px) + 53px); left:24px; right:auto; z-index:2100; width:46px; height:46px; }
 @media (prefers-reduced-motion:reduce){ .filter-bar .gl-ind{ transition:none; } }
 
 /* =====================================================
