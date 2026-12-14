@@ -143,26 +143,7 @@ vercel dev
 - للتأكد إن الـAPK منشور: افتح `/downloads/Pharmacy_Shelves.apk` على موقعك؛ لو التحميل بدأ يبقى تمام، ولو ظهرت 404 يبقى الملف مش داخل النشر الحالي.
 
 
-## Optical Liquid Glass (V32 Optical Edition)
+## Liquid Glass
 
-The portfolio now uses the real WebGL/GLSL renderer from `@ybouane/liquidglass`
-for selected interface surfaces. The integration is loaded from jsDelivr in
-`js/optical-glass.js`; no build step is required.
-
-- `css/optical-glass.css`: layout, canvas layering, legibility and fallback styling.
-- `js/optical-glass.js`: creates separate capture roots for project cards, skill
-  groups, bento cards, filters, contact panel, avatar tag, navigation controls, skill chips,
-  and modal. The lightweight page gets its own smaller set of capture roots.
-- `js/glass.js`: retains the existing spring indicator for navigation and filters;
-  the previous CSS-only faux-glass overlays have been removed to avoid stacking
-  them over the WebGL result.
-
-The library requires WebGL 1.0, Canvas 2D and SVG `foreignObject`. If WebGL is
-unavailable, the page keeps the CSS surface fallback and the rest of the site
-remains usable. The live dependency is MIT-licensed; see
-https://github.com/ybouane/liquidglass for its source and API documentation.
-
-Performance note: glass elements are grouped into shallow roots rather than
-creating a WebGL instance per card. Project cards are reinitialized only when
-the filtered card set is replaced. Avoid adding `data-dynamic` unless content
-actually changes every frame.
+- `js/glass.js`: عدسة الانكسار (SVG displacement في Chromium) ومؤشر القوائم.
+- `css/glass.css`: شكل السطح والحواف، وزجاج احتياطي للمتصفحات التانية.
