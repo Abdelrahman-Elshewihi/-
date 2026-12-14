@@ -566,24 +566,3 @@ fetch("data/projects.json", { cache: "no-cache" })
   .catch(error => {
     console.error("Could not load projects:", error);
   });
-
-/* عدسة التصنيف: بتاخد مكان ومقاس الزرار المختار */
-(function filterLens(){
-  const bar = document.getElementById("filterBar");
-  if(!bar) return;
-  const lens = document.createElement("i");
-  lens.className = "gl-ind";
-  lens.setAttribute("aria-hidden", "true");
-  bar.prepend(lens);
-  const place = () => {
-    const btn = bar.querySelector(".filter-btn.active");
-    lens.style.width = `${btn.offsetWidth}px`;
-    lens.style.height = `${btn.offsetHeight}px`;
-    lens.style.transform = `translate(${btn.offsetLeft}px,${btn.offsetTop}px)`;
-  };
-  bar.addEventListener("click", place);
-  // بيعيد الحساب مع تغيير اللغة أو الخط أو عرض الشاشة
-  const watcher = new ResizeObserver(place);
-  bar.querySelectorAll(".filter-btn").forEach(btn => watcher.observe(btn));
-  watcher.observe(bar);
-})();
