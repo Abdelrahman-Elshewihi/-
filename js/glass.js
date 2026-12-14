@@ -1,87 +1,128 @@
-/* Liquid navigation/filter indicator — visual helper only.
-   Optical refraction itself is provided by js/optical-glass.js. */
+/**
+ * Liquid navigation indicator.
+ * One spring per mounted control group; no perpetual RAF loop or global
+ * painter registry. Geometry is measured in the group's own coordinate space.
+ */
 (() => {
   "use strict";
-  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const D = document;
-  const springs = [];
-  const painters = [];
-  let running = false;
-  let last = 0;
 
-  function spring(k = 210, c = 18) {
-    const s = { x: 0, target: 0, v: 0, k: RM ? 900 : k, c: RM ? 60 : c };
-    springs.push(s);
-    return s;
-  }
-  function tick(now) {
-    const dt = Math.min((now - last) / 1000, .034) / 2;
-    last = now;
-    let active = false;
-    for (const s of springs) {
-      if (Math.abs(s.x - s.target) < .05 && Math.abs(s.v) < .5) {
-        s.x = s.target; s.v = 0; continue;
-      }
-      active = true;
-      for (let i = 0; i < 2; i++) {
-        s.v += (-s.k * (s.x - s.target) - s.c * s.v) * dt;
-        s.x += s.v * dt;
-      }
-    }
-    painters.forEach(p => p());
-    running = active;
-    if (active) requestAnimationFrame(tick);
-  }
-  function animate() {
-    if (running || RM) return;
-    running = true; last = performance.now();
-    requestAnimationFrame(tick);
-  }
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function installPill(root, selector, hover = true) {
+  function mountIndicator(root, selector, followHover) {
     if (!root || root.querySelector(":scope > .gl-ind")) return;
-    const indicator = D.createElement("i");
+
+    const indicator = document.createElement("i");
     indicator.className = "gl-ind";
     indicator.setAttribute("aria-hidden", "true");
-    root.insertBefore(indicator, root.firstChild);
+    root.prepend(indicator);
 
-    const X = spring(), W = spring();
-    let initialized = false;
-    const paint = () => {
-      const stretch = Math.min(Math.abs(X.v) / 3500, .18);
-      indicator.style.width = `${W.x * (1 + stretch)}px`;
-      indicator.style.transform = `translate3d(${X.x - W.x * stretch / 2}px,0,0) scaleY(${1 - stretch * .45})`;
-    };
-    painters.push(paint);
+    let frame = 0;
+    let currentX = 0;
+    let currentWidth = 0;
+    let targetX = 0;
+    let targetWidth = 0;
+    let velocityX = 0;
+    let velocityWidth = 0;
+    let previousTime = 0;
 
-    const current = () => root.querySelector(`${selector}.active,${selector}[aria-selected="true"]`);
-    const moveTo = element => {
-      if (!element) { indicator.classList.remove("on"); return; }
-      X.target = element.offsetLeft;
-      W.target = element.offsetWidth;
-      if (!initialized) {
-        X.x = X.target; W.x = W.target; initialized = true; paint();
-      } else animate();
+    const activeElement = () =>
+      root.querySelector(`${selector}.active, ${selector}[aria-selected="true"]`);
+
+    function measure(element) {
+      if (!element) {
+        indicator.classList.remove("on");
+        return;
+      }
+
+      const rootRect = root.getBoundingClientRect();
+      const elementRect = element.getBoundingClientRect();
+      targetX = elementRect.left - rootRect.left + root.scrollLeft;
+      targetWidth = elementRect.width;
+
+      if (!indicator.classList.contains("on") || reduceMotion) {
+        currentX = targetX;
+        currentWidth = targetWidth;
+        paint();
+      }
+
       indicator.classList.add("on");
-    };
+      if (!reduceMotion) start();
+    }
+
+    function paint() {
+      indicator.style.width = `${Math.max(0, currentWidth)}px`;
+      indicator.style.transform = `translate3d(${currentX}px,0,0)`;
+    }
+
+    function tick(time) {
+      const dt = Math.min((time - (previousTime || time)) / 1000, 0.032);
+      previousTime = time;
+
+      const stiffness = 250;
+      const damping = 28;
+      velocityX += (stiffness * (targetX - currentX) - damping * velocityX) * dt;
+      velocityWidth += (stiffness * (targetWidth - currentWidth) - damping * velocityWidth) * dt;
+      currentX += velocityX * dt;
+      currentWidth += velocityWidth * dt;
+
+      if (
+        Math.abs(targetX - currentX) < 0.15 &&
+        Math.abs(targetWidth - currentWidth) < 0.15 &&
+        Math.abs(velocityX) < 1 &&
+        Math.abs(velocityWidth) < 1
+      ) {
+        currentX = targetX;
+        currentWidth = targetWidth;
+        velocityX = velocityWidth = 0;
+        paint();
+        frame = 0;
+        previousTime = 0;
+        return;
+      }
+
+      paint();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (!frame) frame = requestAnimationFrame(tick);
+    }
 
     root.addEventListener("pointerover", event => {
-      const element = event.target.closest(selector);
-      if (element && hover) moveTo(element);
+      if (!followHover || event.pointerType === "touch") return;
+      const item = event.target.closest(selector);
+      if (item && root.contains(item)) measure(item);
     });
-    root.addEventListener("pointerleave", () => moveTo(current()));
-    new MutationObserver(() => moveTo(current())).observe(root, {
-      attributes: true, subtree: true, attributeFilter: ["class", "aria-selected"]
+
+    root.addEventListener("pointerleave", () => measure(activeElement()));
+    root.addEventListener("focusin", event => {
+      const item = event.target.closest(selector);
+      if (item) measure(item);
     });
-    addEventListener("resize", () => moveTo(current()));
-    setTimeout(() => moveTo(current()), 300);
-    D.fonts?.ready?.then(() => moveTo(current()));
+
+    const observer = new MutationObserver(() => measure(activeElement()));
+    observer.observe(root, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "aria-selected"]
+    });
+
+    const resizeObserver = new ResizeObserver(() => measure(activeElement()));
+    resizeObserver.observe(root);
+
+    document.fonts?.ready?.then(() => measure(activeElement()));
+    requestAnimationFrame(() => measure(activeElement()));
   }
 
-  const boot = () => {
-    installPill(D.querySelector(".nav-links"), "a");
-    installPill(D.getElementById("filterBar"), ".filter-btn", false);
-  };
-  boot();
-  new MutationObserver(boot).observe(D.body, { childList: true, subtree: true });
+  function boot() {
+    mountIndicator(document.querySelector(".nav-links"), "a", true);
+    mountIndicator(document.querySelector("#filterBar"), ".filter-btn", false);
+    mountIndicator(document.querySelector("#filters"), "button", false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
 })();

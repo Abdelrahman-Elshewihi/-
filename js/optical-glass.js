@@ -1,123 +1,198 @@
-/*
- * Elshewihi Portfolio — Optical Liquid Glass integration.
- * Actual refraction is rendered by @ybouane/liquidglass (WebGL + GLSL).
- * Each capture group obeys the library's direct-child root requirement.
+/**
+ * Elshewihi Portfolio — Optical Liquid Glass controller
+ * Uses one WebGL context per visual group, not one per card.
+ * Glass targets MUST be direct children of their root (library contract).
  */
 import { LiquidGlass } from "https://cdn.jsdelivr.net/npm/@ybouane/liquidglass/dist/index.js";
 
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+const lowMemory = Number(navigator.deviceMemory || 8) < 4;
 const instances = new Map();
+const generations = new Map();
+const observers = [];
 
-const CONFIGS = [
-  [".proj-card", { refraction:.76, blurAmount:.10, chromAberration:.022, edgeHighlight:.16, specular:.24, fresnel:.82, cornerRadius:24, zRadius:28, shadowOpacity:.24, shadowSpread:12 }],
-  [".bento-card,.skill-group,.box", { refraction:.62, blurAmount:.13, chromAberration:.014, edgeHighlight:.13, specular:.20, fresnel:.72, cornerRadius:22, zRadius:24, shadowOpacity:.20 }],
-  [".filter-bar,.contact-panel,.modal,.avatar-tag,.nav-cta,.nav-btn,.chat-fab,.chat-panel,.filters,.contact", { refraction:.84, blurAmount:.07, chromAberration:.028, edgeHighlight:.22, specular:.30, fresnel:.92, cornerRadius:30, zRadius:34, shadowOpacity:.26 }],
-  [".chip,.pill,.tag,.links,.chips,.nav-links a", { refraction:.48, blurAmount:.06, chromAberration:.008, edgeHighlight:.10, specular:.14, fresnel:.62, cornerRadius:99, zRadius:18, shadowOpacity:.12 }],
-  ["a", { refraction:.42, blurAmount:.04, chromAberration:.006, edgeHighlight:.08, specular:.12, fresnel:.55, cornerRadius:18, zRadius:14, shadowOpacity:.10 }]
-];
+const PRESETS = {
+  navigation: {
+    refraction: 0.78, blurAmount: 0.08, chromAberration: 0.012,
+    edgeHighlight: 0.20, specular: 0.34, fresnel: 0.88,
+    cornerRadius: 28, zRadius: 24, shadowOpacity: 0.22,
+    shadowSpread: 10, tintStrength: 0.10, button: false
+  },
+  card: {
+    refraction: 0.72, blurAmount: 0.10, chromAberration: 0.010,
+    edgeHighlight: 0.17, specular: 0.25, fresnel: 0.78,
+    cornerRadius: 24, zRadius: 22, shadowOpacity: 0.20,
+    shadowSpread: 12, tintStrength: 0.07
+  },
+  panel: {
+    refraction: 0.82, blurAmount: 0.08, chromAberration: 0.016,
+    edgeHighlight: 0.23, specular: 0.30, fresnel: 0.92,
+    cornerRadius: 30, zRadius: 28, shadowOpacity: 0.24,
+    shadowSpread: 16, tintStrength: 0.10
+  },
+  modal: {
+    refraction: 0.66, blurAmount: 0.16, chromAberration: 0.008,
+    edgeHighlight: 0.16, specular: 0.22, fresnel: 0.82,
+    cornerRadius: 28, zRadius: 24, shadowOpacity: 0.30,
+    shadowSpread: 18, tintStrength: 0.06
+  }
+};
 
-function configFor(el) {
-  const entry = CONFIGS.find(([selector]) => el.matches(selector));
-  const config = entry ? { ...entry[1] } : {};
-  if (reducedMotion) config.floating = false;
-  return config;
-}
+const clampConfig = (preset, element) => {
+  const config = { ...PRESETS[preset] };
+  if (motionQuery.matches) config.floating = false;
+  if (element.matches("a,button,[role='button']")) config.button = true;
+  element.dataset.config = JSON.stringify(config);
+  element.classList.add("optical-glass");
+};
 
-function directChildren(root, selector) {
-  if (!root || !selector) return [];
-  return [...root.children].filter(child => child.matches(selector));
-}
+const directChildren = (root, selector) =>
+  root ? Array.from(root.children).filter(node => node.matches(selector)) : [];
 
-async function mount(root, selector, key) {
-  if (!root) return;
+async function mountGroup(key, root, selector, preset) {
+  if (!root) return null;
+
   const elements = directChildren(root, selector);
-  if (!elements.length) return;
+  if (!elements.length) return null;
 
-  const old = instances.get(key);
-  if (old) {
-    old.destroy();
+  const generation = (generations.get(key) || 0) + 1;
+  generations.set(key, generation);
+
+  const previous = instances.get(key);
+  if (previous) {
+    previous.destroy();
     instances.delete(key);
   }
 
   root.classList.add("optical-root");
-  elements.forEach(el => {
-    el.classList.add("optical-glass");
-    el.dataset.config = JSON.stringify(configFor(el));
-  });
+  elements.forEach(element => clampConfig(preset, element));
 
   try {
-    const instance = await LiquidGlass.init({ root, glassElements: elements });
-    instances.set(key, instance);
-    root.dataset.opticalReady = "true";
-  } catch (error) {
-    console.warn("[Optical Glass] WebGL initialization failed:", key, error);
-    root.dataset.opticalFallback = "true";
-  }
-}
-
-function mountFromParent(selector, key) {
-  const target = document.querySelector(selector);
-  return target ? mount(target.parentElement, selector, key) : Promise.resolve();
-}
-
-async function bootMainPortfolio() {
-  await Promise.all([
-    mount(document.querySelector("#projectsGrid"), ".proj-card", "project-cards"),
-    mount(document.querySelector(".skill-groups"), ".skill-group", "skill-groups"),
-    mount(document.querySelector(".bento"), ".bento-card", "bento-cards"),
-    mount(document.querySelector(".nav-links"), "a", "nav-links"),
-    ...[...document.querySelectorAll(".chip-cloud")].map((root, index) => mount(root, ".chip", `skill-chips-${index}`)),
-    mountFromParent("#filterBar", "project-filter"),
-    mountFromParent(".contact-panel", "contact-panel"),
-    mountFromParent(".avatar-tag", "avatar-tag"),
-    mount(document.querySelector(".nav-tools"), ".nav-cta,.nav-btn", "nav-controls"),
-    mount(document.querySelector("#modalOverlay"), ".modal", "project-modal")
-  ]);
-
-  // Cards are fetched asynchronously; observe only direct child replacements.
-  const grid = document.querySelector("#projectsGrid");
-  if (grid) {
-    let queued = false;
-    const observer = new MutationObserver(() => {
-      const needsRefresh = directChildren(grid, ".proj-card").some(card => !card.classList.contains("optical-glass"));
-      if (!needsRefresh || queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        mount(grid, ".proj-card", "project-cards");
-      });
+    const instance = await LiquidGlass.init({
+      root,
+      glassElements: elements
     });
-    observer.observe(grid, { childList: true });
+
+    // A newer render may have started while this async init was pending.
+    if (generations.get(key) !== generation) {
+      instance.destroy();
+      return null;
+    }
+
+    instances.set(key, instance);
+    root.dataset.opticalState = "ready";
+    delete root.dataset.opticalError;
+    return instance;
+  } catch (error) {
+    if (generations.get(key) === generation) {
+      root.dataset.opticalState = "fallback";
+      root.dataset.opticalError = error?.message || "WebGL initialization failed";
+      console.warn(`[Optical Glass] ${key} fell back to CSS glass.`, error);
+    }
+    return null;
   }
 }
 
-async function bootLitePortfolio() {
-  await Promise.all([
-    mount(document.querySelector(".grid2"), ".box", "lite-about-boxes"),
-    mountFromParent(".filters", "lite-filters"),
-    mountFromParent(".contact", "lite-contact"),
-    mount(document.querySelector(".nav .wrap"), ".links,.pill", "lite-nav"),
-    mount(document.querySelector("#ov"), ".modal", "lite-modal")
-  ]);
+function observeDynamicChildren(root, selector, key, preset) {
+  if (!root) return;
 
-  // Each skill box owns a chip row; initialize rows separately to keep capture roots shallow.
-  document.querySelectorAll(".box").forEach((box, index) => {
-    mount(box, ".chips", `lite-chips-${index}`);
+  let frame = 0;
+  const observer = new MutationObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const children = directChildren(root, selector);
+      const needsMount = children.some(element => !element.classList.contains("optical-glass"));
+      if (needsMount) mountGroup(key, root, selector, preset);
+    });
   });
+
+  observer.observe(root, { childList: true });
+  observers.push(() => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+  });
+}
+
+function supportsOpticalGlass() {
+  if (!window.WebGLRenderingContext) return false;
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl", { alpha: true, antialias: false })
+    || canvas.getContext("experimental-webgl");
+  if (!context) return false;
+  const lose = context.getExtension("WEBGL_lose_context");
+  lose?.loseContext();
+  return true;
+}
+
+async function bootMain() {
+  const jobs = [
+    mountGroup("navigation", document.querySelector("#navbar"), ".nav-links,.nav-tools", "navigation"),
+    mountGroup("bento", document.querySelector(".bento"), ".bento-card", "card"),
+    mountGroup("skills", document.querySelector(".skill-groups"), ".skill-group", "card"),
+    mountGroup("contact", document.querySelector(".contact-panel")?.parentElement, ".contact-panel", "panel"),
+    mountGroup("modal", document.querySelector("#modalOverlay"), ".modal", "modal"),
+    mountGroup("projects", document.querySelector("#projectsGrid"), ".proj-card", "card")
+  ];
+
+  // Keep the expensive decorative groups off low-memory / touch-first devices.
+  if (coarsePointer || lowMemory) {
+    jobs.splice(1, 2);
+  }
+
+  await Promise.all(jobs);
+  observeDynamicChildren(
+    document.querySelector("#projectsGrid"), ".proj-card", "projects", "card"
+  );
+}
+
+async function bootLite() {
+  const jobs = [
+    mountGroup("lite-about", document.querySelector(".grid2"), ".box", "card"),
+    mountGroup("lite-contact", document.querySelector(".contact")?.parentElement, ".contact", "panel"),
+    mountGroup("lite-modal", document.querySelector("#ov"), ".modal", "modal")
+  ];
+
+  if (!coarsePointer && !lowMemory) {
+    jobs.push(mountGroup("lite-nav", document.querySelector(".nav .wrap"), ".links,.pill", "navigation"));
+    jobs.push(mountGroup("lite-skills", document.querySelector(".sk"), ".box", "card"));
+  }
+
+  await Promise.all(jobs);
 }
 
 async function boot() {
-  if (document.querySelector("#projectsGrid")) await bootMainPortfolio();
-  else await bootLitePortfolio();
+  if (!supportsOpticalGlass()) {
+    document.documentElement.classList.add("no-webgl");
+    return;
+  }
+
+  try {
+    await document.fonts?.ready;
+  } catch (_) {
+    // Font readiness is best-effort; CSS fallback remains readable.
+  }
+
+  if (document.querySelector("#projectsGrid")) await bootMain();
+  else await bootLite();
 }
+
+function destroyOpticalGlass() {
+  observers.splice(0).forEach(dispose => dispose());
+  generations.forEach((value, key) => generations.set(key, value + 1));
+  instances.forEach(instance => instance.destroy());
+  instances.clear();
+  document.querySelectorAll(".optical-glass").forEach(element => {
+    element.classList.remove("optical-glass");
+    delete element.dataset.config;
+  });
+}
+
+window.destroyOpticalGlass = destroyOpticalGlass;
+window.addEventListener("pagehide", destroyOpticalGlass, { once: true });
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", boot, { once: true });
 } else {
   boot();
 }
-
-window.destroyOpticalGlass = () => {
-  for (const instance of instances.values()) instance.destroy();
-  instances.clear();
-};
