@@ -34,6 +34,8 @@ const I18N = {
     skip:"تخطي إلى المحتوى",
     navAbout:"نبذة", navSkills:"المهارات", navProjects:"الأعمال", navContact:"تواصل", navCta:"لنبدأ",
     heroTitle1:"طالب في كلية الهندسة،", heroTitle2:"مصمم جرافيك وبيحب البرمجة.",
+    heroSub:"ببني تجارب رقمية تجمع بين التفكير الهندسي، التصميم، والبرمجة — من الفكرة لحد تنفيذ يخدم هدفك.",
+    heroCta1:"شوف الأعمال", heroCta2:"تواصل واتساب",
     availTag:"متاح لمشاريع جديدة", scroll:"اسكرول",
     aboutEyebrow:"مين أنا", aboutTitle:"البشمهندس عـبـدالرحـمـٰن وليد",
     aboutDesc:"ببدأ كل مشروع بفهم الهدف والتحدّي الحقيقي، وبعدها بختار أبسط حل يحقق نتيجة واضحة. عندي خبرة تتجاوز 5 سنوات في تحرير الفيديو، وبشتغل على تطوير مهاراتي في بناء المواقع وتجربة المستخدم؛ وده بيساعدني أجمع بين الذوق البصري والتفكير المنظّم عشان أقدّم شغل عملي، مش مجرد شكل حلو.",
@@ -55,6 +57,8 @@ const I18N = {
     skip:"Skip to content",
     navAbout:"About", navSkills:"Skills", navProjects:"Work", navContact:"Contact", navCta:"Let's talk",
     heroTitle1:"Engineering student,", heroTitle2:"Graphic designer who loves programming.",
+    heroSub:"I build digital experiences that bring engineering thinking, design, and development together — from the first idea to a purposeful result.",
+    heroCta1:"View Work", heroCta2:"Message on WhatsApp",
     availTag:"Available for new projects", scroll:"Scroll",
     aboutEyebrow:"About", aboutTitle:"Eng. Abdelrahman Walid",
     aboutDesc:"I start every project by understanding its real goal and challenge, then choose a clear solution built around that purpose. With 5+ years of video-editing experience and a growing focus on web development and user experience, I bring visual craft and structured thinking together to create work that is useful — not just attractive.",
@@ -74,16 +78,16 @@ const I18N = {
   }
 };
 let LANG = "ar";
-const store = {
-  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-};
 
 function t(key){ return I18N[LANG][key] || key; }
 function applyI18n(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{
     const k = el.getAttribute("data-i18n");
     if(I18N[LANG][k]!==undefined) el.textContent = I18N[LANG][k];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+    const k = el.getAttribute("data-i18n-ph");
+    if(I18N[LANG][k]!==undefined) el.setAttribute("placeholder", I18N[LANG][k]);
   });
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG==="ar" ? "rtl" : "ltr";
@@ -188,9 +192,7 @@ function setupTilt(){
   });
 }
 
-let lastFocus;
 function openModal(p){
-  lastFocus = document.activeElement;
   // بيحدد إيه اللي يتعرض في أعلى نافذة التفاصيل: فيديو يوتيوب لو موجود، أو صورة الغلاف لو مفيش
   const modalImg = document.getElementById("modalImg");
   const modalMedia = document.querySelector(".modal-media");
@@ -278,8 +280,6 @@ function openModal(p){
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
-  lenis?.stop();
-  document.getElementById("modalClose").focus({preventScroll:true});
 }
 function closeModal(){
   const overlay = document.getElementById("modalOverlay");
@@ -292,26 +292,24 @@ function closeModal(){
   overlay.classList.remove("open");
   overlay.setAttribute("aria-hidden","true");
   document.body.style.overflow = "";
-  lenis?.start();
-  lastFocus?.focus({preventScroll:true});
 }
 document.getElementById("modalClose").addEventListener("click", closeModal);
 document.getElementById("modalOverlay").addEventListener("click", e=>{ if(e.target.id==="modalOverlay") closeModal(); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape" && document.getElementById("modalOverlay").classList.contains("open")) closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
 
 /* =====================================================
    THEME
 ===================================================== */
 function setTheme(mode){
   document.documentElement.setAttribute("data-theme", mode);
-  store.set("theme", mode);
+  localStorage.setItem("theme", mode);
 }
 document.getElementById("themeToggle").addEventListener("click", ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
   setTheme(cur==="dark" ? "light" : "dark");
 });
 (function initTheme(){
-  const saved = store.get("theme");
+  const saved = localStorage.getItem("theme");
   const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   setTheme(saved || (prefersLight ? "light" : "dark"));
 })();
@@ -321,12 +319,12 @@ document.getElementById("themeToggle").addEventListener("click", ()=>{
 ===================================================== */
 document.getElementById("langToggle").addEventListener("click", ()=>{
   LANG = LANG==="ar" ? "en" : "ar";
-  store.set("lang", LANG);
+  localStorage.setItem("lang", LANG);
   applyI18n();
   renderProjects();
 });
 (function initLang(){
-  LANG = store.get("lang") || "ar";
+  LANG = localStorage.getItem("lang") || "ar";
 })();
 
 /* =====================================================
@@ -351,9 +349,8 @@ document.getElementById("soundToggle").addEventListener("click", function(){
   this.style.color = soundOn ? "var(--accent-2)" : "";
   if(soundOn) beep(880,.08);
 });
-document.addEventListener("pointerover", e=>{
-  const el = e.target.closest("a, button, .proj-card, .chip, .bento-card");
-  if(el && !el.contains(e.relatedTarget)) beep(520,.05);
+document.querySelectorAll("a, button, .proj-card, .chip, .bento-card").forEach(el=>{
+  el.addEventListener("mouseenter", ()=>beep(520,.05));
 });
 
 /* =====================================================
@@ -370,21 +367,21 @@ if(isTouch){
   let rx = mx;
   let ry = my;
 
-  let cursorFrame = 0;
+  window.addEventListener("mousemove", e=>{
+    mx = e.clientX;
+    my = e.clientY;
+  });
+
   function cursorLoop(){
     rx += (mx - rx) * 0.18;
     ry += (my - ry) * 0.18;
     ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
-    cursorFrame = Math.abs(mx - rx) + Math.abs(my - ry) > 0.1 ? requestAnimationFrame(cursorLoop) : 0;
+    requestAnimationFrame(cursorLoop);
   }
-  window.addEventListener("mousemove", e=>{
-    mx = e.clientX;
-    my = e.clientY;
-    if(!cursorFrame) cursorFrame = requestAnimationFrame(cursorLoop);
-  }, {passive:true});
+  cursorLoop();
 
   function setupMagneticElements(){
-    document.querySelectorAll(".contact-btn, .nav-cta, .nav-btn, .magnetic").forEach(el=>{
+    document.querySelectorAll(".btn-primary, .btn-ghost, .contact-btn, .nav-cta, .nav-btn, .magnetic").forEach(el=>{
       el.addEventListener("mousemove", e=>{
         const r = el.getBoundingClientRect();
         const relX = e.clientX - r.left - r.width / 2;
@@ -447,19 +444,12 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
 let lenis;
 if(!prefersReduced && window.Lenis){
   lenis = new Lenis({ duration:1.05, easing:(t)=>1-Math.pow(1-t,3) });
-
-  if(window.gsap && window.ScrollTrigger){
-    // GSAP owns the single animation clock when ScrollTrigger is active.
+  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  if(window.ScrollTrigger){
     lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((time)=>lenis.raf(time * 1000));
+    gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
     gsap.ticker.lagSmoothing(0);
-  }else{
-    // Fall back to one native RAF loop; never drive Lenis from two clocks.
-    const raf = time => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
   }
 }
 
@@ -483,6 +473,12 @@ if(!prefersReduced && window.Lenis){
   ];
   if(prefersReduced){ return; } // keep orbs static, no motion
 
+  let mx = 0, my = 0;
+  window.addEventListener("mousemove", e=>{
+    mx = (e.clientX / innerWidth - 0.5);
+    my = (e.clientY / innerHeight - 0.5);
+  });
+
   if(window.gsap && window.ScrollTrigger){
     orbs.forEach(o=>{
       gsap.to(o.el, {
@@ -495,17 +491,18 @@ if(!prefersReduced && window.Lenis){
 
   // gentle mouse-follow drift on top of the scroll transform
   if(window.gsap){
-    const movers = orbs.map(o=>({ depth: o.driftX, to: gsap.quickTo(o.el, "x", {duration:.4}) }));
-    window.addEventListener("mousemove", e=>{
-      const mx = e.clientX / innerWidth - 0.5;
-      movers.forEach(m=>m.to(mx * m.depth));
-    }, {passive:true});
+    gsap.ticker.add(()=>{
+      orbs.forEach(o=>{
+        gsap.set(o.el, { x: mx * o.driftX });
+      });
+    });
   }
 })();
 
 // hero title reveal
 if(window.gsap){
   gsap.to(".hero-title .line span", { y:0, duration:1, ease:"power4.out", stagger:.1, delay:.35 });
+  if(document.querySelector(".hero-sub, .hero-cta-row")) gsap.fromTo(".hero-sub, .hero-cta-row", {opacity:0, y:18}, {opacity:1, y:0, duration:.9, ease:"power3.out", stagger:.12, delay:.6});
   gsap.fromTo(".hero-avatar-wrap", {opacity:0, scale:.9}, {opacity:1, scale:1, duration:1, ease:"power3.out", delay:.4});
 
   // reveal on scroll
@@ -530,6 +527,10 @@ if(!window.gsap){
     el.style.transform = "none";
   });
 }
+
+/* =====================================================
+   CONTACT LINKS
+===================================================== */
 
 /* init i18n on load */
 applyI18n();
@@ -565,3 +566,24 @@ fetch("data/projects.json", { cache: "no-cache" })
   .catch(error => {
     console.error("Could not load projects:", error);
   });
+
+/* عدسة التصنيف: بتاخد مكان ومقاس الزرار المختار */
+(function filterLens(){
+  const bar = document.getElementById("filterBar");
+  if(!bar) return;
+  const lens = document.createElement("i");
+  lens.className = "gl-ind";
+  lens.setAttribute("aria-hidden", "true");
+  bar.prepend(lens);
+  const place = () => {
+    const btn = bar.querySelector(".filter-btn.active");
+    lens.style.width = `${btn.offsetWidth}px`;
+    lens.style.height = `${btn.offsetHeight}px`;
+    lens.style.transform = `translate(${btn.offsetLeft}px,${btn.offsetTop}px)`;
+  };
+  bar.addEventListener("click", place);
+  // بيعيد الحساب مع تغيير اللغة أو الخط أو عرض الشاشة
+  const watcher = new ResizeObserver(place);
+  bar.querySelectorAll(".filter-btn").forEach(btn => watcher.observe(btn));
+  watcher.observe(bar);
+})();
