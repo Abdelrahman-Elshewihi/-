@@ -1348,3 +1348,28 @@ html[data-theme="light"] :is(.navbar, .filter-bar, .bento-card, .skill-group, .c
 
 .avatar-img{ height:auto; }
 @media(max-width:900px){ .avatar-tag{ inset-inline:auto; left:50%; right:auto; transform:translateX(-50%); width:max-content; } }
+
+/* المهارات: من غير صندوق للمجموعة، ونفس الزجاج على كل مهارة */
+.skill-group, .skill-group:hover, html[data-theme="light"] .skill-group{ background:none !important; border:0 !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; padding-inline:0 !important; transform:none; }
+.chip, .filter-bar .gl-ind{
+  -webkit-backdrop-filter:blur(14px) saturate(1.7); backdrop-filter:blur(14px) saturate(1.7);
+  box-shadow:inset 1px 1.5px 1px rgba(255,255,255,.28), inset -1px -1px 1px rgba(255,255,255,.12), 0 10px 22px -14px rgba(0,0,0,.6) !important;
+}
+.chip{ background:rgba(255,255,255,.06) !important; border-color:rgba(255,255,255,.12) !important; }
+
+/* التصنيف: عدسة على مقاس الزرار المختار بالظبط */
+.filter-bar{ position:relative; border-radius:30px; padding:6px; }
+.filter-bar .filter-btn, .filter-bar .filter-btn:hover, .filter-bar .filter-btn.active{ position:relative; z-index:1; background:none !important; border-color:transparent !important; box-shadow:none !important; }
+.filter-bar .filter-btn.active{ color:var(--text) !important; }
+.filter-bar .gl-ind{
+  position:absolute; top:0; left:0; border-radius:100px; pointer-events:none;
+  background:rgba(255,255,255,.12);
+  transition:transform .4s cubic-bezier(.3,1.3,.5,1), width .4s cubic-bezier(.3,1.3,.5,1), height .3s;
+}
+
+/* زرار الإغلاق عائم فوق التفاصيل */
+.modal-overlay .modal-close{ position:fixed; top:calc(env(safe-area-inset-top, 0px) + 16px); left:16px; right:auto; z-index:2100; width:46px; height:46px; }
+
+html[data-theme="light"] .chip{ background:rgba(255,255,255,.55) !important; border-color:#fff !important; }
+html[data-theme="light"] .filter-bar .gl-ind{ background:rgba(37,99,235,.14); }
+@media (prefers-reduced-motion:reduce){ .filter-bar .gl-ind{ transition:none; } }
