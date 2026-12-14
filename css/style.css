@@ -1395,3 +1395,21 @@ html[data-theme="light"] .filter-bar .gl-ind{ background:rgba(37,99,235,.14); }
 /* زرار الإغلاق عائم فوق التفاصيل */
 .modal-overlay .modal-close{ position:fixed; top:calc(env(safe-area-inset-top, 0px) + 16px); left:16px; right:auto; z-index:2100; width:46px; height:46px; }
 @media (prefers-reduced-motion:reduce){ .filter-bar .gl-ind{ transition:none; } }
+
+/* =====================================================
+   Regular Glass: شفاف، من غير تغبيش، بحواف لامعة
+===================================================== */
+[style*="--lens"]{
+  -webkit-backdrop-filter:var(--lens) saturate(1.4) !important; backdrop-filter:var(--lens) saturate(1.4) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2), inset 0 2px 2px -1px rgba(255,255,255,.75), inset 0 -2px 2px -1px rgba(255,255,255,.45), inset 0 0 14px rgba(255,255,255,.1), 0 8px 20px -8px rgba(0,0,0,.55) !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+html[data-theme="light"] [style*="--lens"]{ text-shadow:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.7), inset 0 2px 2px -1px #fff, 0 8px 20px -10px rgba(30,64,120,.5) !important; }
+.navbar[style*="--lens"], .filter-bar[style*="--lens"]{ background:rgba(255,255,255,.04) !important; -webkit-backdrop-filter:var(--lens) blur(2px) saturate(1.4) !important; backdrop-filter:var(--lens) blur(2px) saturate(1.4) !important; }
+html[data-theme="light"] :is(.navbar, .filter-bar)[style*="--lens"]{ background:rgba(255,255,255,.45) !important; }
+/* الأزرار الملونة: لونها يفضل واضح والخلفية تبان من وراه */
+.whatsapp-btn[style*="--lens"]{ background:rgba(37,211,102,.55) !important; color:#fff; }
+.linkedin-btn[style*="--lens"]{ background:rgba(10,102,194,.55) !important; }
+.chat-fab[style*="--lens"], #chatSend[style*="--lens"]{ background:rgba(63,130,255,.45) !important; }
+.nav-cta[style*="--lens"]{ background:rgba(238,241,248,.75) !important; text-shadow:none; }
+html[data-theme="light"] .nav-cta[style*="--lens"]{ background:rgba(17,24,39,.75) !important; }
