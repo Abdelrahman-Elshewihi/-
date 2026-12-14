@@ -1349,13 +1349,37 @@ html[data-theme="light"] :is(.navbar, .filter-bar, .bento-card, .skill-group, .c
 .avatar-img{ height:auto; }
 @media(max-width:900px){ .avatar-tag{ inset-inline:auto; left:50%; right:auto; transform:translateX(-50%); width:max-content; } }
 
-/* المهارات: من غير صندوق للمجموعة، ونفس الزجاج على كل مهارة */
+/* المهارات: من غير صندوق للمجموعة */
 .skill-group, .skill-group:hover, html[data-theme="light"] .skill-group{ background:none !important; border:0 !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; padding-inline:0 !important; transform:none; }
-.chip, .filter-bar .gl-ind{
-  -webkit-backdrop-filter:blur(14px) saturate(1.7); backdrop-filter:blur(14px) saturate(1.7);
-  box-shadow:inset 1px 1.5px 1px rgba(255,255,255,.28), inset -1px -1px 1px rgba(255,255,255,.12), 0 10px 22px -14px rgba(0,0,0,.6) !important;
+
+/* =====================================================
+   زجاج الأزرار: نفس وصفة زجاج النافبار والكروت
+===================================================== */
+:root{
+  --glass-fx:blur(14px) saturate(1.7);
+  --glass-rim:inset 1px 1.5px 1px rgba(255,255,255,.34), inset -1px -1px 1px rgba(255,255,255,.16), 0 10px 22px -14px rgba(0,0,0,.6);
 }
-.chip{ background:rgba(255,255,255,.06) !important; border-color:rgba(255,255,255,.12) !important; }
+html[data-theme="light"]{ --glass-rim:inset 0 1.5px 1px #fff, inset 0 -1px 1px rgba(255,255,255,.7), 0 10px 22px -14px rgba(30,64,120,.45); }
+
+:is(.nav-btn, .nav-cta, .nav-links a, .chip, .filter-bar .gl-ind, .proj-open, .modal-close, #modalTech > *, .modal-visit, .modal-video-fallback, .contact-btn, .chat-fab, .chat-panel button, #chatInput){
+  -webkit-backdrop-filter:var(--glass-fx); backdrop-filter:var(--glass-fx);
+  box-shadow:var(--glass-rim) !important;
+}
+/* الأزرار الشفافة */
+:is(.nav-btn, .chip, .proj-open, .modal-close, #modalTech > *, #chatInput, .nav-links a){ background:rgba(255,255,255,.07) !important; border-color:rgba(255,255,255,.13) !important; }
+html[data-theme="light"] :is(.nav-btn, .chip, .proj-open, .modal-close, #modalTech > *, #chatInput, .nav-links a){ background:rgba(255,255,255,.55) !important; border-color:#fff !important; }
+.nav-links a{ border:1px solid; }
+.proj-open{ align-self:flex-start; padding:8px 16px; border:1px solid; border-radius:100px; }
+
+/* الأزرار الملونة: نفس لونها بس زجاج */
+.whatsapp-btn, .whatsapp-btn:hover{ background:rgba(37,211,102,.84) !important; }
+.linkedin-btn, .linkedin-btn:hover{ background:rgba(10,102,194,.8) !important; }
+.nav-cta{ background:rgba(238,241,248,.86) !important; }
+html[data-theme="light"] .nav-cta{ background:rgba(17,24,39,.84) !important; }
+
+/* ضغطة لينة */
+:is(.nav-btn, .nav-cta, .filter-btn, .contact-btn, .chat-fab, .modal-close, .chat-panel button){ transition:scale .3s cubic-bezier(.3,1.6,.5,1), color .3s, background .3s; }
+:is(.nav-btn, .nav-cta, .filter-btn, .contact-btn, .chat-fab, .modal-close, .chat-panel button):active{ scale:.92; }
 
 /* التصنيف: عدسة على مقاس الزرار المختار بالظبط */
 .filter-bar{ position:relative; border-radius:30px; padding:6px; }
@@ -1366,10 +1390,8 @@ html[data-theme="light"] :is(.navbar, .filter-bar, .bento-card, .skill-group, .c
   background:rgba(255,255,255,.12);
   transition:transform .4s cubic-bezier(.3,1.3,.5,1), width .4s cubic-bezier(.3,1.3,.5,1), height .3s;
 }
+html[data-theme="light"] .filter-bar .gl-ind{ background:rgba(37,99,235,.14); }
 
 /* زرار الإغلاق عائم فوق التفاصيل */
 .modal-overlay .modal-close{ position:fixed; top:calc(env(safe-area-inset-top, 0px) + 16px); left:16px; right:auto; z-index:2100; width:46px; height:46px; }
-
-html[data-theme="light"] .chip{ background:rgba(255,255,255,.55) !important; border-color:#fff !important; }
-html[data-theme="light"] .filter-bar .gl-ind{ background:rgba(37,99,235,.14); }
 @media (prefers-reduced-motion:reduce){ .filter-bar .gl-ind{ transition:none; } }
