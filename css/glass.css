@@ -1,186 +1,64 @@
-/*
- * Elshewihi — Liquid surface system.
- * Optical refraction lives in optical-glass.js; this file owns CSS-only
- * surfaces, ambient colour and the shared navigation/filter indicator.
- */
-:root {
-  --glass-fill: rgba(255,255,255,.055);
-  --glass-fill-strong: rgba(255,255,255,.095);
-  --glass-rim: rgba(255,255,255,.26);
-  --glass-shadow: rgba(0,0,0,.38);
-}
-html[data-theme="light"] {
-  --glass-fill: rgba(255,255,255,.56);
-  --glass-fill-strong: rgba(255,255,255,.76);
-  --glass-rim: rgba(255,255,255,.88);
-  --glass-shadow: rgba(35,55,95,.14);
-}
-
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: 50%;
-  filter: blur(48px);
-  will-change: transform;
-}
-body::before {
-  width: 66vmax;
-  height: 66vmax;
-  left: -24vmax;
-  top: -22vmax;
-  background: radial-gradient(circle, rgba(63,110,255,.28), rgba(60,40,180,.10) 48%, transparent 72%);
-  animation: glassAmbient 34s ease-in-out infinite alternate;
-}
-body::after {
-  width: 58vmax;
-  height: 58vmax;
-  right: -22vmax;
-  bottom: -22vmax;
-  background: radial-gradient(circle, rgba(34,224,224,.16), rgba(124,156,255,.10) 48%, transparent 72%);
-  animation: glassAmbient 42s ease-in-out infinite alternate-reverse;
-}
-html[data-theme="light"] body::before,
-html[data-theme="light"] body::after { opacity: .58; }
-
-@keyframes glassAmbient {
-  to { transform: translate3d(7vw, 5vh, 0) scale(1.10); }
-}
-
-/* CSS-only surfaces for small controls and for WebGL fallback. */
-.navbar,
-.nav-tools,
-.nav-btn,
-.nav-cta,
-.chat-fab,
-.chat-panel,
-.avatar-tag,
-.modal-close,
-.filter-bar,
-.chip,
-.pill,
-.tag,
-.btn-ghost {
-  background: linear-gradient(155deg, var(--glass-fill-strong), var(--glass-fill));
-  border-color: transparent;
-  -webkit-backdrop-filter: blur(16px) saturate(1.65);
-  backdrop-filter: blur(16px) saturate(1.65);
+/* Liquid Glass: السطح والحواف. الانكسار نفسه بييجي من js/glass.js عبر --lens */
+.glass {
+  --frost: blur(10px) saturate(1.5);
+  --tint: rgba(255,255,255,.05);
+  background: radial-gradient(160px circle at var(--px, 20%) var(--py, 0%), rgba(255,255,255,.14), transparent 70%), var(--tint) !important;
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--lens, var(--frost)) !important;
+  border: 0 !important;
   box-shadow:
-    inset 0 1px 0 var(--glass-rim),
-    inset 0 -1px 0 rgba(255,255,255,.08),
-    0 16px 38px -18px var(--glass-shadow);
+    inset 0 0 0 1px rgba(255,255,255,.14),
+    inset 1px 1.5px 1px rgba(255,255,255,.55),
+    inset -1px -1.5px 1px rgba(255,255,255,.28),
+    inset 0 0 18px rgba(255,255,255,.07),
+    0 14px 34px -14px rgba(0,0,0,.55) !important;
 }
+/* بعد تفعيل العدسة: بلور خفيف جدًا عشان الانكسار يبان */
+.glass[style*="--lens"] { backdrop-filter: var(--lens) blur(var(--blur, 0px)) saturate(1.5) !important; }
+.bento-card, .skill-group, .contact-panel { --blur: 2px; }
+.modal, .chat-panel { --blur: 9px; --tint: rgba(10,16,28,.55); }
+html[data-theme="light"] .glass { --tint: rgba(255,255,255,.34); }
+html[data-theme="light"] :is(.modal, .chat-panel) { --tint: rgba(255,255,255,.72); }
 
-.navbar {
-  background: linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
-  -webkit-backdrop-filter: blur(22px) saturate(1.7);
-  backdrop-filter: blur(22px) saturate(1.7);
-}
-
-.filter-bar {
-  position: relative;
-  border-radius: 100px;
-  padding: 6px;
-  gap: 2px;
-}
-.filter-btn {
-  position: relative;
-  z-index: 2;
-  background: transparent !important;
-  border-color: transparent !important;
-}
-.filter-btn.active { background: transparent !important; }
-
-.btn-primary,
-.contact-btn,
-.nav-cta {
-  box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,.55),
-    inset 0 -2px 6px rgba(0,0,0,.14),
-    0 12px 28px -10px rgba(63,169,255,.42);
-}
-
-.nav-links,
-#filterBar { position: relative; }
-
-.nav-links a {
-  position: relative;
-  z-index: 2;
-  background: transparent !important;
-}
-.nav-links a:hover,
-.nav-links a.active { background: transparent !important; }
+.nav-links, .nav-tools, .filter-bar, .avatar-tag { border-radius: 100px; }
+.filter-bar { position: relative; padding: 6px; gap: 2px; }
+.nav-links { position: relative; }
+.nav-links a, .filter-btn { position: relative; z-index: 2; background: transparent !important; border-color: transparent !important; }
 
 .gl-ind {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  z-index: 1;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
   width: 0;
   opacity: 0;
   pointer-events: none;
   border-radius: 100px;
-  background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.055));
-  -webkit-backdrop-filter: blur(5px) saturate(1.8);
-  backdrop-filter: blur(5px) saturate(1.8);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,.66),
-    inset 0 -1px 0 rgba(255,255,255,.18),
-    0 7px 18px -7px rgba(0,0,0,.38);
-  will-change: transform, width;
-  transition: opacity .22s ease;
+  background: rgba(255,255,255,.12);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.6), inset 0 -1px 1px rgba(255,255,255,.25), 0 6px 16px -8px rgba(0,0,0,.5);
+  transition: opacity .2s;
 }
 .gl-ind.on { opacity: 1; }
-html[data-theme="light"] .gl-ind {
-  background: linear-gradient(160deg, rgba(255,255,255,.92), rgba(255,255,255,.48));
-}
 
-.btn-primary,
-.btn-ghost,
-.contact-btn,
-.nav-cta,
-.nav-btn,
-.chat-fab,
-.filter-btn {
-  transition:
-    transform .24s cubic-bezier(.2,.8,.2,1),
-    box-shadow .24s ease,
-    background-color .24s ease,
-    color .24s ease;
+/* خلفية ليها تفاصيل: الزجاج مبيبانش غير لو وراه حاجة يكسرها */
+.bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 28%, rgba(34,224,224,.5) 0 38px, transparent 39px),
+    radial-gradient(circle at 84% 62%, rgba(255,140,50,.42) 0 54px, transparent 55px),
+    radial-gradient(circle at 30% 82%, rgba(63,110,255,.45) 0 66px, transparent 67px),
+    linear-gradient(rgba(125,170,255,.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125,170,255,.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
 }
-.btn-primary:active,
-.btn-ghost:active,
-.contact-btn:active,
-.nav-cta:active,
-.nav-btn:active,
-.chat-fab:active { transform: scale(.97); }
+html[data-theme="light"] .bg-layer::after { opacity: .7; }
 
-@media (prefers-reduced-motion: reduce) {
-  body::before,
-  body::after { animation: none !important; }
-  .gl-ind { transition: none !important; }
-}
+.nav-btn, .nav-cta, .contact-btn, .filter-btn, .chat-fab { transition: transform .3s cubic-bezier(.3,1.6,.5,1), color .2s; }
+:is(.nav-btn, .nav-cta, .contact-btn, .filter-btn, .chat-fab):active { transform: scale(.93); }
 
 @media (prefers-reduced-transparency: reduce) {
-  .navbar,
-  .nav-tools,
-  .nav-btn,
-  .nav-cta,
-  .chat-fab,
-  .chat-panel,
-  .avatar-tag,
-  .modal-close,
-  .filter-bar,
-  .chip,
-  .pill,
-  .tag,
-  .btn-ghost {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--bg-2, #0a0f1a);
-  }
-  body::before,
-  body::after { display: none; }
+  .glass { --frost: none; --tint: var(--bg-2, #0a0f1a); }
+  .bg-layer::after { display: none; }
 }
