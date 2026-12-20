@@ -23,6 +23,11 @@
      "price": {"value":"100","currency":"USD"}
    }
 ===================================================== */
+/* تخزين آمن: بعض المتصفحات (وضع الخصوصية، متصفحات التطبيقات) بترمي خطأ عند localStorage وده كان بيوقّف الموقع كله */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
 let PROJECTS = [];
 let CURRENT_FILTER = "all"; // "all" أو أي كلمة من الـ tags (logo/card/website/video/app/voice)
 
@@ -34,9 +39,7 @@ const I18N = {
     skip:"تخطي إلى المحتوى",
     navAbout:"نبذة", navSkills:"المهارات", navProjects:"الأعمال", navContact:"تواصل", navCta:"لنبدأ",
     heroTitle1:"طالب في كلية الهندسة،", heroTitle2:"مصمم جرافيك وبيحب البرمجة.",
-    heroSub:"ببني تجارب رقمية تجمع بين التفكير الهندسي، التصميم، والبرمجة — من الفكرة لحد تنفيذ يخدم هدفك.",
-    heroCta1:"شوف الأعمال", heroCta2:"تواصل واتساب",
-    availTag:"متاح لمشاريع جديدة", scroll:"اسكرول",
+    heroEyebrow:"عبدالرحمن بورتفوليو / 2026", availTag:"متاح لمشاريع جديدة",
     aboutEyebrow:"مين أنا", aboutTitle:"البشمهندس عـبـدالرحـمـٰن وليد",
     aboutDesc:"ببدأ كل مشروع بفهم الهدف والتحدّي الحقيقي، وبعدها بختار أبسط حل يحقق نتيجة واضحة. عندي خبرة تتجاوز 5 سنوات في تحرير الفيديو، وبشتغل على تطوير مهاراتي في بناء المواقع وتجربة المستخدم؛ وده بيساعدني أجمع بين الذوق البصري والتفكير المنظّم عشان أقدّم شغل عملي، مش مجرد شكل حلو.",
     b1t:"هندسة البرمجيات", b1d:"بحب البرمجة وبشتغل على تحويل الأفكار لحلول رقمية واضحة وشغالة.",
@@ -51,15 +54,13 @@ const I18N = {
     viewLabel:"عرض", openLabel:"فتح",
     contactEyebrow:"لنبدأ مشروعك", whatsappBtn:"واتساب", linkedinBtn:"LinkedIn",
     footNote:"صُمم وبُني يدويًا — 2026. أول مشروع في الـPortfolio هو الـPortfolio نفسه.",
-    modalProblem:"التحدي", modalDid:"الحل والتنفيذ", watchOnYoutube:"شاهد الفيديو على يوتيوب ↗", visitSite:"زيارة الموقع ↗", appUnavailable:"التحميل غير متاح حالياً — اطلب التطبيق على واتساب ↗"
+    modalProblem:"التحدي", modalDid:"الحل والتنفيذ", watchOnYoutube:"شاهد الفيديو على يوتيوب ↗", visitSite:"زيارة الموقع ↗", orderLabel:"اطلب شغل زي ده ↗", prevLabel:"العمل السابق", nextLabel:"العمل التالي", indexLabel:"اختصارات الأعمال", noProjects:"تعذّر تحميل الأعمال دلوقتي. جرّب تحدّث الصفحة.", appUnavailable:"التحميل غير متاح حالياً — اطلب التطبيق على واتساب ↗"
   },
   en:{
     skip:"Skip to content",
     navAbout:"About", navSkills:"Skills", navProjects:"Work", navContact:"Contact", navCta:"Let's talk",
     heroTitle1:"Engineering student,", heroTitle2:"Graphic designer who loves programming.",
-    heroSub:"I build digital experiences that bring engineering thinking, design, and development together — from the first idea to a purposeful result.",
-    heroCta1:"View Work", heroCta2:"Message on WhatsApp",
-    availTag:"Available for new projects", scroll:"Scroll",
+    heroEyebrow:"Abdelrahman Portfolio / 2026", availTag:"Available for new projects",
     aboutEyebrow:"About", aboutTitle:"Eng. Abdelrahman Walid",
     aboutDesc:"I start every project by understanding its real goal and challenge, then choose a clear solution built around that purpose. With 5+ years of video-editing experience and a growing focus on web development and user experience, I bring visual craft and structured thinking together to create work that is useful — not just attractive.",
     b1t:"Software Engineering", b1d:"I like understanding what I build and turning ideas into clear, working solutions.",
@@ -74,7 +75,7 @@ const I18N = {
     viewLabel:"VIEW", openLabel:"OPEN",
     contactEyebrow:"Start your project", whatsappBtn:"WhatsApp", linkedinBtn:"LinkedIn",
     footNote:"Designed & built by hand — 2026. This portfolio is itself project #1.",
-    modalProblem:"The challenge", modalDid:"Solution & Execution", watchOnYoutube:"Watch on YouTube ↗", visitSite:"Visit the website ↗", appUnavailable:"Download is unavailable right now — request the app on WhatsApp ↗"
+    modalProblem:"The challenge", modalDid:"Solution & Execution", watchOnYoutube:"Watch on YouTube ↗", visitSite:"Visit the website ↗", orderLabel:"Order something like this ↗", prevLabel:"Previous project", nextLabel:"Next project", indexLabel:"Work shortcuts", noProjects:"Could not load the work right now. Try refreshing the page.", appUnavailable:"Download is unavailable right now — request the app on WhatsApp ↗"
   }
 };
 let LANG = "ar";
@@ -97,6 +98,7 @@ function applyI18n(){
 /* =====================================================
    PROJECTS RENDER
 ===================================================== */
+let MODAL_LIST = [];
 function renderProjects(){
   const grid = document.getElementById("projectsGrid");
   if(!grid) return;
@@ -104,16 +106,14 @@ function renderProjects(){
   grid.innerHTML = "";
 
   const filtered = CURRENT_FILTER === "all" ? PROJECTS : PROJECTS.filter(p => (p.tags || []).includes(CURRENT_FILTER));
-  filtered.forEach(project => {
+  MODAL_LIST = filtered;
+  filtered.forEach((project, i) => {
     const card = document.createElement("article");
     card.className = `proj-card${project.featured ? " featured" : ""}`;
     card.setAttribute("data-cursor-label", t("viewLabel"));
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", getLocalized(project.title));
-
-    const glare = document.createElement("div");
-    glare.className = "glare";
 
     const media = document.createElement("div");
     media.className = "proj-media";
@@ -123,6 +123,8 @@ function renderProjects(){
     image.src = project.image || (project.video ? `https://img.youtube.com/vi/${project.video}/hqdefault.jpg` : "");
     image.alt = getLocalized(project.title);
     image.loading = "lazy";
+    // لو صورة الغلاف (خصوصاً صور يوتيوب) ماتحمّلتش: نخفي الأيقونة المكسورة ونسيب خلفية هادية مع زر التشغيل
+    image.addEventListener("error", () => media.classList.add("no-img"), { once:true });
 
     media.appendChild(image);
 
@@ -137,9 +139,17 @@ function renderProjects(){
     const body = document.createElement("div");
     body.className = "proj-body";
 
-    const category = document.createElement("div");
+    // صف علوي: رقم الترتيب + التصنيف (بنفس لغة الخطوط الرفيعة بتاعة باقي الموقع)
+    const meta = document.createElement("div");
+    meta.className = "proj-meta";
+    const idx = document.createElement("span");
+    idx.className = "proj-idx";
+    idx.setAttribute("aria-hidden", "true");
+    idx.textContent = String(i + 1).padStart(2, "0");
+    const category = document.createElement("span");
     category.className = "proj-cat";
     category.textContent = getLocalized(project.category);
+    meta.append(idx, category);
 
     const title = document.createElement("h3");
     title.className = "proj-title";
@@ -153,8 +163,8 @@ function renderProjects(){
     open.className = "proj-open";
     open.innerHTML = `${t("openLabel")} <span aria-hidden="true">↗</span>`;
 
-    body.append(category, title, description, open);
-    card.append(glare, media, body);
+    body.append(title, description, open);
+    card.append(meta, media, body);
 
     card.addEventListener("click", () => openModal(project));
     card.addEventListener("keydown", event => {
@@ -166,7 +176,6 @@ function renderProjects(){
     grid.appendChild(card);
   });
 
-  if(!isTouchDevice) setupTilt();
 }
 
 function getLocalized(value){
@@ -174,23 +183,7 @@ function getLocalized(value){
   return value[LANG] ?? value.ar ?? value.en ?? "";
 }
 
-/* 3D tilt + glare for project cards (desktop only) */
 const isTouchDevice = window.matchMedia("(hover:none), (pointer:coarse)").matches;
-function setupTilt(){
-  document.querySelectorAll(".proj-card").forEach(card=>{
-    card.addEventListener("mousemove", e=>{
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      const rotX = (0.5 - py) * 7;
-      const rotY = (px - 0.5) * 9;
-      card.style.transform = `translateY(-6px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-      card.style.setProperty("--gx", (px*100)+"%");
-      card.style.setProperty("--gy", (py*100)+"%");
-    });
-    card.addEventListener("mouseleave", ()=>{ card.style.transform = ""; });
-  });
-}
 
 function openModal(p){
   // بيحدد إيه اللي يتعرض في أعلى نافذة التفاصيل: فيديو يوتيوب لو موجود، أو صورة الغلاف لو مفيش
@@ -277,12 +270,39 @@ function openModal(p){
   document.getElementById("modalDidLabel").textContent = t("modalDid");
   document.getElementById("modalDid").textContent = getLocalized(p.did);
   const overlay = document.getElementById("modalOverlay");
+  // زر الطلب: رسالة إنجليزية جاهزة على واتساب باسم العمل
+  const order = document.getElementById("modalOrder");
+  const enTitle = (p.title && (p.title.en || p.title.ar)) || "";
+  order.href = "https://wa.me/201025857442?text=" + encodeURIComponent(`Hello Eng. Abdelrahman, I'm inquiring about your work: "${enTitle}".`);
+  order.textContent = t("orderLabel");
+  if(!overlay.classList.contains("open")) lastFocus = document.activeElement;
+  // عدّاد + تنقّل بين الأعمال (بنفس ترتيب الفلتر الحالي)
+  const mi = MODAL_LIST.indexOf(p);
+  modalIndex = mi;
+  document.getElementById("modalCount").textContent = mi >= 0 ? `${String(mi+1).padStart(2,"0")} / ${String(MODAL_LIST.length).padStart(2,"0")}` : "";
+  const nav = document.getElementById("modalNav");
+  nav.hidden = !(mi >= 0 && MODAL_LIST.length > 1);
+  document.getElementById("modalPrev").setAttribute("aria-label", t("prevLabel"));
+  document.getElementById("modalNext").setAttribute("aria-label", t("nextLabel"));
+  const mBody = document.querySelector(".modal-body"), mBox = document.querySelector(".modal");
+  mBox.scrollTop = 0;
+  mBody.classList.remove("swap"); void mBody.offsetWidth; mBody.classList.add("swap");
+  overlay.removeAttribute("inert");
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
+  if(typeof lenis !== "undefined" && lenis) lenis.stop();
+  document.getElementById("modalClose").focus({preventScroll:true});
+}
+let lastFocus = null;
+let modalIndex = -1;
+function stepModal(dir){
+  if(MODAL_LIST.length < 2 || modalIndex < 0) return;
+  openModal(MODAL_LIST[(modalIndex + dir + MODAL_LIST.length) % MODAL_LIST.length]);
 }
 function closeModal(){
   const overlay = document.getElementById("modalOverlay");
+  if(!overlay.classList.contains("open")) return;
   document.getElementById("modalVideoFrame").src = "";
   document.getElementById("modalVideoBackdrop").style.backgroundImage = "";
   // بنوقف تشغيل الصوت لو كان شغال لما المستخدم يقفل النافذة
@@ -291,25 +311,48 @@ function closeModal(){
   audioEl.src = "";
   overlay.classList.remove("open");
   overlay.setAttribute("aria-hidden","true");
+  overlay.setAttribute("inert","");
   document.body.style.overflow = "";
+  if(typeof lenis !== "undefined" && lenis) lenis.start();
+  if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
 document.getElementById("modalClose").addEventListener("click", closeModal);
+document.getElementById("modalPrev").addEventListener("click", ()=>stepModal(-1));
+document.getElementById("modalNext").addEventListener("click", ()=>stepModal(1));
 document.getElementById("modalOverlay").addEventListener("click", e=>{ if(e.target.id==="modalOverlay") closeModal(); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") closeModal();
+  if((e.key==="ArrowLeft" || e.key==="ArrowRight") && document.getElementById("modalOverlay").classList.contains("open")){
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if(tag==="AUDIO" || tag==="IFRAME" || tag==="INPUT" || tag==="TEXTAREA") return;
+    // في RTL السهم الشمال = التالي، وفي LTR السهم اليمين = التالي
+    const rtl = document.documentElement.dir === "rtl";
+    stepModal((e.key==="ArrowRight") === rtl ? -1 : 1);
+    return;
+  }
+  if(e.key!=="Tab") return;
+  const overlay = document.getElementById("modalOverlay");
+  if(!overlay.classList.contains("open")) return;
+  const f = [...overlay.querySelectorAll("a[href],button,audio[controls],iframe")].filter(el=>el.offsetParent!==null);
+  if(!f.length) return;
+  const first = f[0], last = f[f.length-1];
+  if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+});
 
 /* =====================================================
    THEME
 ===================================================== */
 function setTheme(mode){
   document.documentElement.setAttribute("data-theme", mode);
-  localStorage.setItem("theme", mode);
+  store.set("theme", mode);
 }
 document.getElementById("themeToggle").addEventListener("click", ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
   setTheme(cur==="dark" ? "light" : "dark");
 });
 (function initTheme(){
-  const saved = localStorage.getItem("theme");
+  const saved = store.get("theme");
   const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   setTheme(saved || (prefersLight ? "light" : "dark"));
 })();
@@ -319,12 +362,12 @@ document.getElementById("themeToggle").addEventListener("click", ()=>{
 ===================================================== */
 document.getElementById("langToggle").addEventListener("click", ()=>{
   LANG = LANG==="ar" ? "en" : "ar";
-  localStorage.setItem("lang", LANG);
+  store.set("lang", LANG);
   applyI18n();
   renderProjects();
 });
 (function initLang(){
-  LANG = localStorage.getItem("lang") || "ar";
+  LANG = store.get("lang") === "en" ? "en" : "ar";
 })();
 
 /* =====================================================
@@ -444,12 +487,14 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
 let lenis;
 if(!prefersReduced && window.Lenis){
   lenis = new Lenis({ duration:1.05, easing:(t)=>1-Math.pow(1-t,3) });
-  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
-  requestAnimationFrame(raf);
-  if(window.ScrollTrigger){
+  /* كان Lenis بيتشغّل مرتين في الفريم (RAF + ticker) — دلوقتي مصدر واحد بس */
+  if(window.gsap && window.ScrollTrigger){
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
     gsap.ticker.lagSmoothing(0);
+  }else{
+    const raf = (time)=>{ lenis.raf(time); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
   }
 }
 
@@ -461,6 +506,8 @@ if(!prefersReduced && window.Lenis){
     const y = window.scrollY;
     if(y > lastY && y > 120) nav.classList.add("hide"); else nav.classList.remove("hide");
     lastY = y;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    nav.style.setProperty("--p", max > 0 ? Math.min(1, y / max).toFixed(3) : 0);
   }, {passive:true});
 })();
 
@@ -473,30 +520,23 @@ if(!prefersReduced && window.Lenis){
   ];
   if(prefersReduced){ return; } // keep orbs static, no motion
 
-  let mx = 0, my = 0;
+  if(isTouchDevice) return;
   window.addEventListener("mousemove", e=>{
-    mx = (e.clientX / innerWidth - 0.5);
-    my = (e.clientY / innerHeight - 0.5);
-  });
+    if(!window.gsap) return;
+    const mx = (e.clientX / innerWidth - 0.5);
+    orbs.forEach(o=> gsap.to(o.el, { x: mx * o.driftX, duration:1.4, ease:"power3.out", overwrite:"auto" }));
+  }, {passive:true});
 
   if(window.gsap && window.ScrollTrigger){
     orbs.forEach(o=>{
       gsap.to(o.el, {
         y: () => document.documentElement.scrollHeight * o.depth,
         ease:"none",
-        scrollTrigger:{ trigger: document.body, start:"top top", end:"bottom bottom", scrub:0.6 }
+        scrollTrigger:{ trigger: document.body, start:"top top", end:"bottom bottom", scrub:0.6, invalidateOnRefresh:true }
       });
     });
   }
 
-  // gentle mouse-follow drift on top of the scroll transform
-  if(window.gsap){
-    gsap.ticker.add(()=>{
-      orbs.forEach(o=>{
-        gsap.set(o.el, { x: mx * o.driftX });
-      });
-    });
-  }
 })();
 
 // hero title reveal
@@ -562,9 +602,12 @@ fetch("data/projects.json", { cache: "no-cache" })
   .then(data => {
     PROJECTS = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
     renderProjects();
+    setupCounts();
   })
   .catch(error => {
     console.error("Could not load projects:", error);
+    const grid = document.getElementById("projectsGrid");
+    if(grid) grid.innerHTML = `<p class="grid-empty">${t("noProjects")}</p>`;
   });
 
 /* عدسة التصنيف: بتاخد مكان ومقاس الزرار المختار */
@@ -586,4 +629,54 @@ fetch("data/projects.json", { cache: "no-cache" })
   const watcher = new ResizeObserver(place);
   bar.querySelectorAll(".filter-btn").forEach(btn => watcher.observe(btn));
   watcher.observe(bar);
+})();
+
+/* =====================================================
+   COUNTS + HERO INDEX
+   عدّاد حقيقي من projects.json: بيظهر على الفلاتر، وبيخفي أي فلتر مالوش أعمال،
+   وبيبني شريط اختصارات في آخر الهيرو بيودّي للأعمال مفلترة.
+===================================================== */
+function setupCounts(){
+  const bar = document.getElementById("filterBar");
+  const idx = document.getElementById("heroIndex");
+  if(!bar) return;
+  const items = [];
+  bar.querySelectorAll(".filter-btn").forEach(btn=>{
+    const f = btn.getAttribute("data-filter");
+    if(f === "all") return;
+    const n = PROJECTS.filter(p => (p.tags||[]).includes(f)).length;
+    btn.hidden = n === 0;
+    btn.setAttribute("data-count", n);
+    if(n) items.push({ f, n, key: btn.getAttribute("data-i18n") });
+  });
+  if(!idx) return;
+  idx.innerHTML = "";
+  idx.setAttribute("aria-label", t("indexLabel"));
+  items.forEach(({f,n,key})=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<b>${n}</b><span data-i18n="${key}">${t(key)}</span>`;
+    b.addEventListener("click", ()=>{
+      const target = bar.querySelector(`[data-filter="${f}"]`);
+      if(target) target.click();
+      const sec = document.getElementById("projects");
+      if(typeof lenis !== "undefined" && lenis) lenis.scrollTo(sec, {offset:-16});
+      else sec.scrollIntoView({behavior: prefersReduced ? "auto" : "smooth"});
+    });
+    idx.appendChild(b);
+  });
+  idx.classList.add("ready");
+}
+
+/* شبكة الهيرو بتنوّر حوالين المؤشر (ديسكتوب فقط) */
+(function heroLit(){
+  const hero = document.getElementById("hero");
+  const lit = hero && hero.querySelector(".hero-lit");
+  if(!lit || isTouchDevice || prefersReduced) return;
+  let raf = 0, x = 0, y = 0;
+  hero.addEventListener("pointermove", e=>{
+    const r = hero.getBoundingClientRect();
+    x = e.clientX - r.left; y = e.clientY - r.top;
+    if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; lit.style.setProperty("--lx", x+"px"); lit.style.setProperty("--ly", y+"px"); });
+  }, {passive:true});
 })();
