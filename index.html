@@ -159,9 +159,12 @@ if(weak)location.replace("lite.html?auto=1");
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/freeserif-ar-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -182,7 +185,8 @@ if(weak)location.replace("lite.html?auto=1");
 <div class="cursor-ring" aria-hidden="true"><span></span></div>
 
   <!-- NAVBAR -->
-<nav class="navbar" id="navbar">
+<nav class="navbar" id="navbar" aria-label="Main">
+  <i class="nav-progress" aria-hidden="true"></i>
   <a href="#main" class="nav-logo"><span class="dot"></span> Elshewihi</a>
   <div class="nav-links">
     <a href="#about" data-i18n="navAbout">نبذة</a>
@@ -204,9 +208,10 @@ if(weak)location.replace("lite.html?auto=1");
   <section class="hero" id="hero">
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-lit" aria-hidden="true"></div>
     <div class="container hero-inner">
       <div>
-        <div class="eyebrow">عبدالرحمن بورتفوليو / 2026</div>
+        <div class="eyebrow" data-i18n="heroEyebrow">عبدالرحمن بورتفوليو / 2026</div>
         <h1 class="hero-title" id="heroTitle">
           <span class="line"><span data-i18n="heroTitle1">طالب في كلية الهندسة،</span></span>
           <span class="line"><span class="grad" data-i18n="heroTitle2">مصمم جرافيك وبيحب البرمجة.</span></span>
@@ -220,7 +225,7 @@ if(weak)location.replace("lite.html?auto=1");
         <div class="avatar-tag"><i></i> <span data-i18n="availTag">متاح لمشاريع جديدة</span></div>
       </div>
     </div>
-    <div class="scroll-cue" aria-hidden="true"><span data-i18n="scroll">اسكرول</span><div class="line"><i></i></div></div>
+    <nav class="container hero-index" id="heroIndex" aria-label="Work shortcuts"></nav>
   </section>
 
   <div class="blueprint" aria-hidden="true"><svg viewBox="0 0 1200 90" preserveAspectRatio="none">
@@ -328,7 +333,6 @@ if(weak)location.replace("lite.html?auto=1");
         <h2 data-i18n="projTitle">أعمال أنجزت بعناية</h2>
         <p data-i18n="projDesc">مرّر الماوس فوق أي مشروع تشوف التفاصيل، واضغط عليه لعرض كامل.</p>
       </div>
-      <div class="promo-banner" id="promoBanner"></div>
       <div class="filter-bar" id="filterBar" role="tablist" aria-label="Project filters">
         <button class="filter-btn active" data-filter="all" data-i18n="filterAll" role="tab" aria-selected="true">الكل</button>
         <button class="filter-btn" data-filter="logo" data-i18n="filterLogo" role="tab" aria-selected="false">لوجوهات</button>
@@ -374,13 +378,13 @@ if(weak)location.replace("lite.html?auto=1");
       <a href="#about" data-i18n="navAbout">نبذة</a>
       <a href="#projects" data-i18n="navProjects">الأعمال</a>
     </div>
-    <p class="foot-seo">عبدالرحمن بورتفوليو — الموقع الرسمي للمهندس عبدالرحمن وليد الشويحي، مصمم جرافيك ولوجوهات وهويات بصرية، مونتير وموشن جرافيك، معلق صوتي ومطور مواقع. Eng. Abdelrahman Elshewihi — graphic designer, video editor, voice over artist and web developer.</p>
+    <p class="foot-seo">عبدالرحمن بورتفوليو — الموقع الرسمي للمهندس عبدالرحمن وليد الشويحي، مصمم جرافيك ولوجوهات وهويات بصرية، مونتير وموشن جرافيك، معلق صوتي ومطور مواقع. <span class="foot-en" dir="ltr" lang="en">Eng. Abdelrahman Elshewihi — graphic designer, video editor, voice over artist and web developer.</span></p>
     <small data-i18n="footNote">صُمم وبُني يدويًا — 2026. أول مشروع في الـPortfolio هو الـPortfolio نفسه.</small>
   </footer>
 </main>
 
 <!-- PROJECT MODAL -->
-<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle" inert>
   <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
   <div class="modal">
     <div class="modal-media">
@@ -398,19 +402,28 @@ if(weak)location.replace("lite.html?auto=1");
       <audio id="modalAudio" controls preload="none"></audio>
     </div>
     <div class="modal-body">
-      <div class="proj-cat" id="modalCat"></div>
+      <div class="modal-head"><span class="modal-count" id="modalCount" aria-hidden="true"></span><div class="proj-cat" id="modalCat"></div></div>
       <h3 class="proj-title modal-title" id="modalTitle"></h3>
       <p id="modalDesc"></p>
       <div class="modal-meta" id="modalTech"></div>
-      <div class="modal-block">
-        <h4 id="modalProblemLabel"></h4>
-        <p id="modalProblem"></p>
+      <div class="modal-cols">
+        <div class="modal-block">
+          <h4 id="modalProblemLabel"></h4>
+          <p id="modalProblem"></p>
+        </div>
+        <div class="modal-block">
+          <h4 id="modalDidLabel"></h4>
+          <p id="modalDid"></p>
+        </div>
       </div>
-      <div class="modal-block">
-        <h4 id="modalDidLabel"></h4>
-        <p id="modalDid"></p>
+      <div class="modal-actions">
+        <a href="#" target="_blank" rel="noopener" class="modal-visit" id="modalVisit" data-i18n="visitSite">زيارة الموقع ↗</a>
+        <a href="#" target="_blank" rel="noopener" class="modal-visit active modal-order" id="modalOrder">اطلب شغل زي ده ↗</a>
+        <div class="modal-nav" id="modalNav">
+          <button type="button" class="modal-step" id="modalPrev" aria-label="Previous"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="modal-step" id="modalNext" aria-label="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </div>
-      <a href="#" target="_blank" rel="noopener" class="modal-visit" id="modalVisit" data-i18n="visitSite">زيارة الموقع ↗</a>
     </div>
   </div>
 </div>
