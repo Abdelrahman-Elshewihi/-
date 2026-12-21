@@ -1269,3 +1269,106 @@ html[dir="rtl"] .modal-step svg{ transform:scaleX(-1);}
 @media (prefers-reduced-motion:reduce){
 .modal-body.swap{ animation:none;}
 }
+
+/* =====================================================
+   v51 — إصلاحات تجربة الاستخدام (مراجعة لقطة الموبايل)
+   1) فراغات ضخمة: صفوف الـbento كانت متساوية الارتفاع (1fr) فكل كارت بياخد ارتفاع أطول كارت
+   2) خطوط الـblueprint المتعرّجة اتشالت  3) فلتر الأعمال بقى شريط أفقي قابل للسحب
+   4) قوائم المهارات: عمودين على الموبايل والنقطة جنب النص  5) صور اللوجو ما بتتقصّش
+   6) CTA واضح في الهيرو  7) dock للتنقّل بين الأقسام على الموبايل
+===================================================== */
+html[data-theme] main .bento{ grid-template-rows:none; grid-auto-rows:auto; }
+
+/* إيقاع المسافات على الموبايل */
+@media(max-width:900px){
+  html[data-theme] section{ padding-block:clamp(52px,13vw,72px); }
+  html[data-theme] .hero{ min-height:0; padding-bottom:28px; }
+  html[data-theme] main .section-head{ margin-bottom:clamp(24px,6vw,36px); }
+  html[data-theme] footer{ padding-top:36px; }
+}
+
+/* CTA الهيرو */
+.hero-cta-row{ display:flex; flex-wrap:wrap; gap:12px; margin-top:clamp(22px,4vw,34px); }
+.btn-solid, .btn-line{
+  display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:0 28px; border-radius:100px;
+  font-family:var(--font-ar); font-weight:700; font-size:16px; letter-spacing:0; white-space:nowrap;
+  transition:transform .3s var(--ease), box-shadow .3s, border-color .3s, background .3s, color .3s;
+}
+html[lang="en"] .btn-solid, html[lang="en"] .btn-line{ font-family:var(--font-body); }
+.btn-solid{ background:var(--accent-2); color:#031317; box-shadow:0 10px 30px -14px rgba(34,224,224,.7); }
+.btn-solid:hover, .btn-solid:focus-visible{ transform:translateY(-2px); box-shadow:0 16px 36px -14px rgba(34,224,224,.85); }
+.btn-line{ border:1px solid var(--border-strong); color:var(--text); background:transparent; }
+.btn-line:hover, .btn-line:focus-visible{ border-color:var(--accent-2); transform:translateY(-2px); }
+html[data-theme="light"] .btn-solid{ background:#0b6b66; color:#fff; box-shadow:0 10px 26px -14px rgba(11,107,102,.7); }
+@media(max-width:640px){ .hero-cta-row > *{ flex:1 1 140px; } }
+
+/* فهرس الهيرو: 3 أعمدة (5 عناصر = 3 + 2 بدل عمودين ويتيم) */
+@media(max-width:640px){
+  .hero-index{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 16px; }
+  .hero-index button{ flex-direction:column; align-items:flex-start; gap:8px; padding-top:14px; padding-bottom:12px; }
+  .hero-index b{ font-size:30px; }
+  .hero-index span{ font-size:14px; }
+}
+
+/* المهارات: عمودين على الموبايل، والنقطة جنب النص مش في الطرف التاني */
+html[data-theme] #main .chip, html[data-theme] #main .chip[style]{ flex-direction:row; justify-content:flex-start; gap:10px; }
+html[data-theme] #main .chip .lvl{ width:5px; height:5px; flex:none; background:var(--accent-2); opacity:.7; }
+@media(max-width:900px){
+  html[data-theme] #main .chip-cloud{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:20px; }
+  html[data-theme] #main .chip, html[data-theme] #main .chip[style]{ padding:11px 2px; font-size:13px; }
+  html[data-theme] main .skill-groups{ gap:30px; }
+}
+@media(max-width:340px){ html[data-theme] #main .chip-cloud{ grid-template-columns:1fr; } }
+
+/* فلتر الأعمال: شريط أفقي واحد قابل للسحب (بدل كتلة زجاج متكسّرة على سطرين) */
+@media(max-width:900px){
+  html[data-theme] .filter-bar{
+    display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:2px; overflow-x:auto; border-radius:100px;
+    scroll-snap-type:x proximity; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;
+  }
+  .filter-bar::-webkit-scrollbar{ display:none; }
+  html[data-theme] .filter-bar .filter-btn{ flex:0 0 auto; white-space:nowrap; scroll-snap-align:center; padding:10px 16px; font-size:13px; }
+}
+.filter-btn[data-count]::after{ vertical-align:baseline; margin-inline-start:7px; font-family:var(--font-mono); font-size:11px; opacity:.5; }
+
+/* غلاف المشروع: اللوجوهات المربّعة بتظهر كاملة فوق خلفية مموّهة من نفس الصورة */
+.proj-media .proj-back{ display:none; position:absolute; inset:-12%; width:124%; height:124%; object-fit:cover; filter:blur(24px) saturate(1.25) brightness(.65); z-index:0; pointer-events:none; }
+.proj-media.fit .proj-back{ display:block; }
+.proj-media.fit > img:not(.proj-back){ position:relative; z-index:1; object-fit:contain; }
+
+/* التواصل: بدون فراغ فاضي تحت الأزرار */
+@media(max-width:640px){ html[data-theme] .contact-panel{ padding:44px 20px 40px; } .contact-eyebrow{ margin-bottom:22px; } }
+
+/* Dock: تنقّل بين الأقسام (موبايل/تابلت) */
+.dock{ display:none; }
+@media(max-width:900px){
+  .dock{
+    display:flex; position:fixed; z-index:900; bottom:calc(env(safe-area-inset-bottom,0px) + 22px); inset-inline-start:14px;
+    max-width:calc(100% - 118px); gap:2px; padding:6px; border-radius:100px;
+    background:rgba(12,20,36,.66); border:1px solid rgba(255,255,255,.13);
+    -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5);
+    box-shadow:0 14px 40px -14px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.12);
+    opacity:0; transform:translateY(16px); pointer-events:none; transition:opacity .4s, transform .5s var(--ease);
+  }
+  .dock.show{ opacity:1; transform:none; pointer-events:auto; }
+  .dock a{
+    display:flex; align-items:center; justify-content:center; height:44px; min-width:44px; padding:0 12px; border-radius:100px;
+    color:var(--text-dim); overflow:hidden; transition:background .3s, color .3s;
+  }
+  .dock svg{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .dock span{ max-width:0; opacity:0; white-space:nowrap; font-size:13px; font-family:var(--font-ar); transition:max-width .45s var(--ease), opacity .3s, margin .45s var(--ease); }
+  html[lang="en"] .dock span{ font-family:var(--font-body); }
+  .dock a.active{ background:rgba(34,224,224,.16); color:var(--text); }
+  .dock a.active span{ max-width:96px; opacity:1; margin-inline-start:8px; }
+  html[data-theme="light"] .dock{ background:rgba(255,255,255,.74); border-color:rgba(10,20,45,.1); box-shadow:0 14px 36px -16px rgba(10,20,45,.35); }
+  html[data-theme="light"] .dock a.active{ background:rgba(11,107,102,.14); }
+  body:has(.modal-overlay.open) .dock{ opacity:0; pointer-events:none; }
+}
+@media (prefers-reduced-motion:reduce){ .dock, .dock span{ transition:none; } }
+
+/* تصحيحات v51 */
+html[data-theme] section.hero{ padding-top:clamp(96px,26vw,112px); }
+html[data-theme] .hero-cta-row{ flex-direction:row; align-items:stretch; width:100%; }
+html[data-theme] .hero-cta-row > *{ flex:1 1 150px; min-height:50px; height:auto; max-width:240px; }
+html[data-theme] .hero-cta-row{ max-width:none; margin-inline:0; }
+@media(max-width:900px){ html[data-theme] .hero-inner{ gap:clamp(26px,7vw,40px); } }
