@@ -37,7 +37,7 @@ let CURRENT_FILTER = "all"; // "all" أو أي كلمة من الـ tags (logo/c
 const I18N = {
   ar:{
     skip:"تخطي إلى المحتوى",
-    navAbout:"نبذة", navSkills:"المهارات", navProjects:"الأعمال", navContact:"تواصل", navCta:"لنبدأ", ctaWork:"شوف أعمالي", ctaTalk:"كلّمني",
+    navAbout:"نبذة", navSkills:"المهارات", navProjects:"الأعمال", navContact:"تواصل", navCta:"لنبدأ", ctaWork:"شوف أعمالي", ctaTalk:"تواصل",
     heroTitle1:"طالب في كلية الهندسة،", heroTitle2:"مصمم جرافيك وبيحب البرمجة.",
     heroEyebrow:"عبدالرحمن بورتفوليو / 2026", availTag:"متاح لمشاريع جديدة",
     aboutEyebrow:"مين أنا", aboutTitle:"البشمهندس عـبـدالرحـمـٰن وليد",
@@ -58,7 +58,7 @@ const I18N = {
   },
   en:{
     skip:"Skip to content",
-    navAbout:"About", navSkills:"Skills", navProjects:"Work", navContact:"Contact", navCta:"Let's talk", ctaWork:"See my work", ctaTalk:"Talk to me",
+    navAbout:"About", navSkills:"Skills", navProjects:"Work", navContact:"Contact", navCta:"Let's talk", ctaWork:"See my work", ctaTalk:"Contact",
     heroTitle1:"Engineering student,", heroTitle2:"Graphic designer who loves programming.",
     heroEyebrow:"Abdelrahman Portfolio / 2026", availTag:"Available for new projects",
     aboutEyebrow:"About", aboutTitle:"Eng. Abdelrahman Walid",
@@ -511,7 +511,6 @@ if(!prefersReduced && window.Lenis){
   let lastY = 0;
   window.addEventListener("scroll", ()=>{
     const y = window.scrollY;
-    if(y > lastY && y > 120) nav.classList.add("hide"); else nav.classList.remove("hide");
     lastY = y;
     const max = document.documentElement.scrollHeight - innerHeight;
     nav.style.setProperty("--p", max > 0 ? Math.min(1, y / max).toFixed(3) : 0);
@@ -604,6 +603,11 @@ setupFilters();
 /* =====================================================
    PROJECT DATA
 ===================================================== */
+/* الأحدث أولاً: حسب date لو موجود، وإلا آخر مشروع اتضاف */
+function newestFirst(a){
+  return a.map((p,i)=>[p,i]).sort((x,y)=>String(y[0].date||"").localeCompare(String(x[0].date||""))||y[1]-x[1]).map(x=>x[0]);
+}
+
 fetch("data/projects.json", { cache: "no-cache" })
   .then(response => {
     if(!response.ok) throw new Error("projects.json unavailable");
@@ -611,6 +615,7 @@ fetch("data/projects.json", { cache: "no-cache" })
   })
   .then(data => {
     PROJECTS = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
+    PROJECTS = newestFirst(PROJECTS);
     renderProjects();
     setupCounts();
   })
