@@ -37,7 +37,7 @@ let CURRENT_FILTER = "all"; // "all" أو أي كلمة من الـ tags (logo/c
 const I18N = {
   ar:{
     skip:"تخطي إلى المحتوى",
-    navAbout:"نبذة", navSkills:"المهارات", navProjects:"الأعمال", navContact:"تواصل", navCta:"لنبدأ",
+    navAbout:"نبذة", navSkills:"المهارات", navProjects:"الأعمال", navContact:"تواصل", navCta:"لنبدأ", ctaWork:"شوف أعمالي", ctaTalk:"كلّمني",
     heroTitle1:"طالب في كلية الهندسة،", heroTitle2:"مصمم جرافيك وبيحب البرمجة.",
     heroEyebrow:"عبدالرحمن بورتفوليو / 2026", availTag:"متاح لمشاريع جديدة",
     aboutEyebrow:"مين أنا", aboutTitle:"البشمهندس عـبـدالرحـمـٰن وليد",
@@ -58,7 +58,7 @@ const I18N = {
   },
   en:{
     skip:"Skip to content",
-    navAbout:"About", navSkills:"Skills", navProjects:"Work", navContact:"Contact", navCta:"Let's talk",
+    navAbout:"About", navSkills:"Skills", navProjects:"Work", navContact:"Contact", navCta:"Let's talk", ctaWork:"See my work", ctaTalk:"Talk to me",
     heroTitle1:"Engineering student,", heroTitle2:"Graphic designer who loves programming.",
     heroEyebrow:"Abdelrahman Portfolio / 2026", availTag:"Available for new projects",
     aboutEyebrow:"About", aboutTitle:"Eng. Abdelrahman Walid",
@@ -114,6 +114,7 @@ function renderProjects(){
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", getLocalized(project.title));
+    card.style.viewTransitionName = "proj-" + PROJECTS.indexOf(project);
 
     const media = document.createElement("div");
     media.className = "proj-media";
@@ -126,7 +127,13 @@ function renderProjects(){
     // لو صورة الغلاف (خصوصاً صور يوتيوب) ماتحمّلتش: نخفي الأيقونة المكسورة ونسيب خلفية هادية مع زر التشغيل
     image.addEventListener("error", () => media.classList.add("no-img"), { once:true });
 
-    media.appendChild(image);
+    // خلفية مموّهة من نفس الصورة + "fit" للصور المربّعة/الطولية: اللوجو ما بيتقصّش، والإطار بيفضل متملّي
+    const back = document.createElement("img");
+    back.className = "proj-back"; back.alt = ""; back.setAttribute("aria-hidden","true"); back.loading = "lazy"; back.src = image.src;
+    const checkFit = () => { if(image.naturalWidth && image.naturalWidth / image.naturalHeight < 1.4) media.classList.add("fit"); };
+    image.addEventListener("load", checkFit, { once:true });
+    if(image.complete) checkFit();
+    media.append(back, image);
 
     // أيقونة تشغيل فوق غلاف أي مشروع فيه فيديو أو تسجيل صوتي (تدل على إن فيه ميديا تتشغل)
     if(project.video || project.audio){
@@ -585,7 +592,10 @@ function setupFilters(){
         b.classList.toggle("active", b === btn);
         b.setAttribute("aria-selected", b === btn ? "true" : "false");
       });
-      renderProjects();
+      btn.scrollIntoView({ inline:"center", block:"nearest", behavior: prefersReduced ? "auto" : "smooth" });
+      // View Transitions API: الكروت بتتحرّك لمكانها الجديد بدل ما تختفي وتظهر (لو المتصفح يدعمها)
+      if(document.startViewTransition && !prefersReduced) document.startViewTransition(() => renderProjects());
+      else renderProjects();
     });
   });
 }
@@ -679,4 +689,28 @@ function setupCounts(){
     x = e.clientX - r.left; y = e.clientY - r.top;
     if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; lit.style.setProperty("--lx", x+"px"); lit.style.setProperty("--ly", y+"px"); });
   }, {passive:true});
+})();
+
+
+/* =====================================================
+   DOCK (موبايل): تنقّل سريع بين الأقسام + القسم الحالي متعلّم
+===================================================== */
+(function dock(){
+  const dock = document.getElementById("dock");
+  if(!dock) return;
+  const links = [...dock.querySelectorAll("a[data-sec]")];
+  const secs = links.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+  const setActive = id => links.forEach(a => a.classList.toggle("active", a.dataset.sec === id));
+  if("IntersectionObserver" in window){
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin:"-45% 0px -50% 0px" });
+    secs.forEach(sec => io.observe(sec));
+  }
+  const onScroll = () => {
+    dock.classList.toggle("show", window.scrollY > 260);
+    if(window.scrollY < 200) setActive("");
+  };
+  window.addEventListener("scroll", onScroll, { passive:true });
+  onScroll();
 })();
