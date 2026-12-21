@@ -216,6 +216,10 @@ if(weak)location.replace("lite.html?auto=1");
           <span class="line"><span data-i18n="heroTitle1">طالب في كلية الهندسة،</span></span>
           <span class="line"><span class="grad" data-i18n="heroTitle2">مصمم جرافيك وبيحب البرمجة.</span></span>
         </h1>
+        <div class="hero-cta-row">
+          <a href="#projects" class="btn-solid" data-i18n="ctaWork">شوف أعمالي</a>
+          <a href="#contact" class="btn-line" data-i18n="ctaTalk">كلّمني</a>
+        </div>
       </div>
       <div class="hero-avatar-wrap">
         <div class="avatar-ring">
@@ -227,10 +231,6 @@ if(weak)location.replace("lite.html?auto=1");
     </div>
     <nav class="container hero-index" id="heroIndex" aria-label="Work shortcuts"></nav>
   </section>
-
-  <div class="blueprint" aria-hidden="true"><svg viewBox="0 0 1200 90" preserveAspectRatio="none">
-    <path class="draw" id="bp1" d="M0,45 C200,10 300,80 500,45 S800,10 1000,45 S1150,70 1200,45"/>
-  </svg></div>
 
   <!-- ABOUT -->
   <section id="about">
@@ -320,10 +320,6 @@ if(weak)location.replace("lite.html?auto=1");
       </div>
     </div>
   </section>
-
-  <div class="blueprint" aria-hidden="true"><svg viewBox="0 0 1200 90" preserveAspectRatio="none">
-    <path class="draw" id="bp2" d="M0,45 C200,80 300,10 500,45 S800,80 1000,45 S1150,20 1200,45"/>
-  </svg></div>
 
   <!-- PROJECTS -->
   <section id="projects">
@@ -428,6 +424,13 @@ if(weak)location.replace("lite.html?auto=1");
   </div>
 </div>
 
+
+<nav class="dock" id="dock" aria-label="Sections">
+  <a href="#about" data-sec="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg><span data-i18n="navAbout">نبذة</span></a>
+  <a href="#skills" data-sec="skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span data-i18n="navSkills">المهارات</span></a>
+  <a href="#projects" data-sec="projects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span data-i18n="navProjects">الأعمال</span></a>
+  <a href="#contact" data-sec="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H9l-5 4V6Z"/></svg><span data-i18n="navContact">تواصل</span></a>
+</nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js"></script>
