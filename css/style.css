@@ -1372,3 +1372,42 @@ html[data-theme] .hero-cta-row{ flex-direction:row; align-items:stretch; width:1
 html[data-theme] .hero-cta-row > *{ flex:1 1 150px; min-height:50px; height:auto; max-width:240px; }
 html[data-theme] .hero-cta-row{ max-width:none; margin-inline:0; }
 @media(max-width:900px){ html[data-theme] .hero-inner{ gap:clamp(26px,7vw,40px); } }
+
+/* ===== v52 ===== */
+/* خط واضح للكلام الصغير (العناوين فضلت FreeSerif) */
+html[lang="ar"]{--font-mono:'Inter','IBM Plex Sans Arabic',sans-serif; --font-body:var(--font-mono);}
+html[lang="ar"] body :is(p,li,a,button,span,small,label,input,textarea,.mono):not(h1 *,h2 *,h3 *,h4 *,.eyebrow,.big-quote,.btn-line,.btn-solid,.nav-logo,.nav-logo *){
+  font-family:var(--font-mono); letter-spacing:0;}
+html[lang="ar"] body :is(p,li){font-weight:500;}
+html[lang="ar"] main .proj-body p{font-size:15.5px; line-height:1.85; color:var(--text-dim);}
+html[lang="ar"] main :is(.proj-cat,.proj-open,.chip,.hero-stats span,.avatar-tag){font-size:13.5px; font-weight:700;}
+html[lang="ar"] :is(.nav-links a,.filter-btn,.nav-cta){font-size:13px; font-weight:700;}
+html[lang="ar"] footer :is(p,a,span){font-size:14px; font-weight:500;}
+
+/* الناف دايماً ظاهر، وزر الوضع الخفيف بنفس شكل أزرار الأقسام */
+html .navbar.hide{transform:translateX(-50%);}
+html[data-theme] .navbar :is(.nav-links a,.nav-mode){height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px !important; font-family:var(--font-mono); font-size:13px; font-weight:700;}
+html[data-theme] .navbar .nav-mode{min-width:34px;}
+
+/* كل مشروع في كارت مستقل */
+html[data-theme] main .projects-grid{row-gap:26px; column-gap:22px;}
+html[data-theme] main .projects-grid .proj-card{
+  padding:14px 14px 22px; border-radius:24px; overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--accent-2) 13%,transparent),rgba(255,255,255,.035) 45%,color-mix(in srgb,var(--accent) 9%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 36px -18px rgba(0,0,0,.6);
+  transition:translate .35s,border-color .35s,box-shadow .35s;}
+html[data-theme] main .projects-grid .proj-card:is(:hover,:focus-visible,:active){translate:0 -4px; border-color:var(--accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 20px 44px -18px color-mix(in srgb,var(--accent) 55%,transparent);}
+html[data-theme] main .proj-media{border-radius:16px; overflow:hidden;}
+
+/* زجاج حي: لون وانعكاس ولمعة */
+html[data-theme] :is(.navbar,.filter-bar,.nav-btn,.nav-links a,.chip,.proj-open,.avatar-tag,.contact-panel,.chat-fab,.dock){
+  background-image:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,transparent),transparent 45%,color-mix(in srgb,var(--accent-2) 26%,transparent)) !important;
+  border-color:color-mix(in srgb,var(--accent) 45%,rgba(255,255,255,.2)) !important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 2px color-mix(in srgb,var(--accent-2) 55%,transparent),0 6px 20px -8px color-mix(in srgb,var(--accent) 50%,transparent) !important;}
+html[data-theme] :is(.navbar .nav-links a,.navbar .nav-btn,.proj-open){color:var(--text);}
+html[data-theme] .navbar::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%); translate:-100% 0; animation:shine52 6s ease-in-out infinite;}
+@keyframes shine52{55%,100%{translate:100% 0;}}
+@media (prefers-reduced-motion:reduce){html[data-theme] .navbar::after{animation:none;} html[data-theme] main .projects-grid .proj-card{transition:none;}}
