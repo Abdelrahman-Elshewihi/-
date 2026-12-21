@@ -388,7 +388,7 @@ function renderGrid(){
   g.appendChild(fr);
 }
 function load(){
-  var ok=function(d){P=Array.isArray(d)?d:(d&&d.items)||[];renderFilters();renderGrid()};
+  var ok=function(d){P=Array.isArray(d)?d:(d&&d.items)||[];P=P.map(function(p,i){return[p,i]}).sort(function(x,y){return String(y[0].date||"").localeCompare(String(x[0].date||""))||y[1]-x[1]}).map(function(x){return x[0]});renderFilters();renderGrid()};
   var bad=function(){var g=$("#pg");g.innerHTML="";g.appendChild(el("p","empty",t("loadErr")))};
   if(window.fetch){
     fetch("data/projects.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(ok).catch(bad);
