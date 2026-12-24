@@ -433,7 +433,7 @@ if(isTouchDevice){
   });
 
   /* مع تقليل الحركة: من غير ليرب — الخاتم بيلزق بالماوس على طول */
-  const LERP = REDUCED_MOTION ? 1 : 0.18;
+  const LERP = REDUCED_MOTION ? 1 : 0.4;
   function cursorLoop(){
     rx += (mx - rx) * LERP;
     ry += (my - ry) * LERP;
