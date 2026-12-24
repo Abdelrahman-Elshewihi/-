@@ -1,0 +1,32 @@
+/* v54: زجاج تفاعلي + بار التصنيفات العائم + هوية موحدة للأزرار */
+html[data-theme] #navbar :is(.nav-links a,.nav-btn,.nav-cta){box-sizing:border-box;height:36px;min-width:48px;padding:0 14px!important;border-radius:100px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1 "IBM Plex Sans Arabic",Inter,sans-serif;border:1px solid var(--border)!important}
+@media(max-width:760px){html[data-theme] #navbar :is(.nav-links a,.nav-btn,.nav-cta){height:32px;min-width:38px;padding:0 9px!important}html[data-theme] #navbar .nav-cta{display:none}}
+#navbar{transition:translate .55s cubic-bezier(.6,-.3,.3,1),opacity .35s,transform .4s}
+#navbar.pushed{translate:0 -170%;opacity:0;pointer-events:none}
+
+html[data-theme] #filterBar{width:max-content;max-width:100%;margin-inline:auto;justify-content:safe center}
+html[data-theme] #filterBar.docked{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;margin:0;max-width:calc(100% - 16px);z-index:901;background-color:color-mix(in srgb,var(--bg) 90%,transparent)!important;animation:dockIn .6s cubic-bezier(.2,1.45,.4,1) both}
+@keyframes dockIn{from{translate:-50% 56px;scale:.92;opacity:.3}to{translate:-50% 0;scale:1;opacity:1}}
+
+html[data-theme] .contact-panel{--px:50%;--py:40%;overflow:hidden;isolation:isolate;background:linear-gradient(145deg,#14243d,#0d172b 55%,#0e2a33)!important;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 40px 70px -40px rgba(34,190,224,.4);transition:opacity .8s;will-change:transform}
+html[data-theme="light"] .contact-panel{background:linear-gradient(145deg,#f2f7ff,#e6eefb 55%,#e2f5f4)!important}
+html[data-theme] .contact-panel::before{content:"";position:absolute;inset:0;width:auto;height:auto;transform:none;border-radius:inherit;z-index:-1;pointer-events:none;background:radial-gradient(340px circle at var(--px) var(--py),rgba(80,200,255,.28),rgba(34,224,224,.08) 45%,transparent 70%)}
+html[data-theme] .contact-panel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.09) 46%,transparent 52%,rgba(255,255,255,.05) 60%,transparent 68%);background-size:220% 100%;background-position:var(--px) 0}
+.contact-panel .rim{position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:radial-gradient(260px circle at var(--px) var(--py),#9ff6ff,transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+
+html[data-theme] .contact-btn{overflow:hidden;transition:scale .45s cubic-bezier(.2,2,.4,1),box-shadow .3s,transform .2s}
+.contact-btn:is(:hover,:focus-visible){scale:1.09;box-shadow:0 0 0 4px rgba(255,255,255,.12),0 16px 40px -8px rgba(34,224,224,.65)!important}
+.contact-btn:active{scale:.94}
+.contact-btn::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);pointer-events:none}
+.contact-btn:hover::before{left:130%;transition:left .65s}
+.contact-btn:hover .contact-icon{animation:wiggle .7s}
+.contact-btn:hover .contact-arrow{animation:fly .6s}
+@keyframes wiggle{20%{rotate:-18deg;scale:1.3}45%{rotate:14deg}70%{rotate:-7deg}}
+@keyframes fly{45%{translate:10px -10px;opacity:0}46%{translate:-10px 10px;opacity:0}}
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:2000}
+
+/* نقطة المياه */
+html .cursor-ring,html .cursor-ring.grow{width:34px;height:34px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:3000;transition:width .25s,height .25s}
+html .cursor-ring.grow{width:56px;height:56px}
+.cursor-ring::before{content:"";position:absolute;inset:0;border-radius:50%;rotate:var(--a,0rad);scale:var(--s,1) calc(2 - var(--s,1));background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75) 0 7%,rgba(255,255,255,.08) 22%,transparent 50%,rgba(80,200,255,.3));backdrop-filter:brightness(1.25) saturate(1.8);-webkit-backdrop-filter:brightness(1.25) saturate(1.8);box-shadow:inset 0 0 0 1px rgba(190,240,255,.55),inset -3px -4px 8px rgba(34,224,224,.45),0 4px 14px rgba(0,0,0,.28)}
+@media(prefers-reduced-motion:reduce){#navbar,.contact-btn,#filterBar.docked,.contact-btn *{animation:none!important;transition:none!important}}
