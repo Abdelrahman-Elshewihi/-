@@ -10,19 +10,23 @@
     bar.before(slot);
     const section = slot.closest("section") || slot.parentElement;
     let docked = false;
-    const set = on => {
-      if (on === docked) return;
-      docked = on;
-      if (on) {
-        slot.style.height = bar.offsetHeight + parseFloat(getComputedStyle(bar).marginBottom) + "px";
-        document.body.append(bar);
-      } else { slot.style.height = ""; slot.after(bar); }
-      bar.classList.toggle("docked", on);
-      nav.classList.toggle("pushed", on);
-    };
+    const clamp = v => Math.max(0, Math.min(1, v));
+    /* الحركة مربوطة بالسكرول نفسه: البار بيزق الناف بار لفوق ويقف مكانه */
     const check = () => {
-      const top = slot.getBoundingClientRect().top;
-      set(top < (docked ? 40 : 18) && section.getBoundingClientRect().bottom > 180);
+      const top = slot.getBoundingClientRect().top, end = section.getBoundingClientRect().bottom;
+      const on = top <= 18 && end > 0, h = nav.offsetHeight;
+      if (on !== docked) {
+        docked = on;
+        if (on) {
+          slot.style.height = bar.offsetHeight + parseFloat(getComputedStyle(bar).marginBottom) + "px";
+          document.body.append(bar);
+        } else { slot.style.height = ""; slot.after(bar); }
+        bar.classList.toggle("docked", on);
+      }
+      bar.style.translate = on ? `-50% ${Math.min(0, end - 18 - bar.offsetHeight)}px` : "";
+      const push = clamp((26 + h - top) / (h + 8)) * clamp((end + h) / h);
+      nav.style.translate = push ? `0 ${-push * (h + 22)}px` : "";
+      nav.style.pointerEvents = push > .5 ? "none" : "";
     };
     addEventListener("scroll", check, { passive: true });
     addEventListener("resize", check);
@@ -85,5 +89,21 @@
       ring.style.setProperty("--s", s.toFixed(3));
       requestAnimationFrame(drop);
     })();
+  }
+
+  /* زر الإغلاق جنب ركن نافذة المشروع بدل ركن الشاشة */
+  const close = document.getElementById("modalClose"), box = document.querySelector("#modalOverlay .modal");
+  if (close && box) {
+    const place = () => {
+      const rtl = document.documentElement.dir === "rtl", size = 46;
+      const room = box.offsetLeft >= size + 20;
+      const left = rtl ? box.offsetLeft + (room ? -size - 12 : -6)
+                       : box.offsetLeft + box.offsetWidth + (room ? 12 : -size + 6);
+      close.style.setProperty("left", left + "px", "important");
+      close.style.setProperty("top", (room ? box.offsetTop : Math.max(4, box.offsetTop - 22)) + "px", "important");
+    };
+    new ResizeObserver(place).observe(box);
+    new MutationObserver(place).observe(document.getElementById("modalOverlay"), { attributes: true, attributeFilter: ["class"] });
+    addEventListener("resize", place);
   }
 })();
