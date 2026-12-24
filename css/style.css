@@ -62,6 +62,23 @@ p{color:var(--text-dim); line-height:1.75; font-size:var(--text-base-size);}
 .section-head > .eyebrow::before{ opacity:.8;}
 html[lang="en"] .section-head > .eyebrow{font-family:var(--font-display); font-weight:600; letter-spacing:-.02em;}
 /* reduced motion */
+
+/* =====================================================
+   LIQUID GLASS SPECULAR: لمعة ضوء ناعمة بتتبع المؤشر فوق سطوح الزجاج
+   (نفس فكرة bento-card::before — بتتغذى من --mx/--my اللي بيحدّثها glassGlow في main.js)
+===================================================== */
+.navbar, .filter-bar, .contact-btn{ --mx:50%; --my:50%; }
+.filter-bar, .contact-btn{ position:relative; }
+.navbar::after, .filter-bar::after, .contact-btn::after{
+  content:''; position:absolute; inset:0; border-radius:inherit; z-index:1;
+  background:radial-gradient(280px circle at var(--mx) var(--my), rgba(255,255,255,.14), transparent 65%);
+  opacity:0; transition:opacity .45s var(--ease); pointer-events:none;}
+html[data-theme="light"] .navbar::after,
+html[data-theme="light"] .filter-bar::after,
+html[data-theme="light"] .contact-btn::after{
+  background:radial-gradient(280px circle at var(--mx) var(--my), rgba(255,255,255,.9), transparent 65%);}
+.navbar:hover::after, .filter-bar:hover::after, .contact-btn:hover::after{ opacity:1; }
+
 @media (prefers-reduced-motion: reduce){
 *{animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
 }
