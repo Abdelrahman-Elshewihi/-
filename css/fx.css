@@ -1,12 +1,12 @@
 /* v54: زجاج تفاعلي + بار التصنيفات العائم + هوية موحدة للأزرار */
 html[data-theme] #navbar :is(.nav-links a,.nav-btn,.nav-cta){box-sizing:border-box;height:36px;min-width:48px;padding:0 14px!important;border-radius:100px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1 "IBM Plex Sans Arabic",Inter,sans-serif;border:1px solid var(--border)!important}
 @media(max-width:760px){html[data-theme] #navbar :is(.nav-links a,.nav-btn,.nav-cta){height:32px;min-width:38px;padding:0 9px!important}html[data-theme] #navbar .nav-cta{display:none}}
-#navbar{transition:translate .55s cubic-bezier(.6,-.3,.3,1),opacity .35s,transform .4s}
-#navbar.pushed{translate:0 -170%;opacity:0;pointer-events:none}
-
+#navbar{transition:transform .4s}
 html[data-theme] #filterBar{width:max-content;max-width:100%;margin-inline:auto;justify-content:safe center}
-html[data-theme] #filterBar.docked{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;margin:0;max-width:calc(100% - 16px);z-index:901;background-color:color-mix(in srgb,var(--bg) 90%,transparent)!important;animation:dockIn .6s cubic-bezier(.2,1.45,.4,1) both}
-@keyframes dockIn{from{translate:-50% 56px;scale:.92;opacity:.3}to{translate:-50% 0;scale:1;opacity:1}}
+html[data-theme] #filterBar.docked{position:fixed;top:18px;left:50%;translate:-50% 0;margin:0;max-width:calc(100% - 16px);z-index:901}
+
+/* من غير القائمة السفلية في الموبايل */
+html[data-theme] .dock{display:none!important}
 
 html[data-theme] .contact-panel{--px:50%;--py:40%;overflow:hidden;isolation:isolate;background:linear-gradient(145deg,#14243d,#0d172b 55%,#0e2a33)!important;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 40px 70px -40px rgba(34,190,224,.4);transition:opacity .8s;will-change:transform}
 html[data-theme="light"] .contact-panel{background:linear-gradient(145deg,#f2f7ff,#e6eefb 55%,#e2f5f4)!important}
@@ -29,4 +29,4 @@ html[data-theme] .contact-btn{overflow:hidden;transition:scale .45s cubic-bezier
 html .cursor-ring,html .cursor-ring.grow{width:34px;height:34px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:3000;transition:width .25s,height .25s}
 html .cursor-ring.grow{width:56px;height:56px}
 .cursor-ring::before{content:"";position:absolute;inset:0;border-radius:50%;rotate:var(--a,0rad);scale:var(--s,1) calc(2 - var(--s,1));background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75) 0 7%,rgba(255,255,255,.08) 22%,transparent 50%,rgba(80,200,255,.3));backdrop-filter:brightness(1.25) saturate(1.8);-webkit-backdrop-filter:brightness(1.25) saturate(1.8);box-shadow:inset 0 0 0 1px rgba(190,240,255,.55),inset -3px -4px 8px rgba(34,224,224,.45),0 4px 14px rgba(0,0,0,.28)}
-@media(prefers-reduced-motion:reduce){#navbar,.contact-btn,#filterBar.docked,.contact-btn *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#navbar,.contact-btn,.contact-btn *{animation:none!important;transition:none!important}}
