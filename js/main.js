@@ -28,6 +28,8 @@ const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 };
+/* احترام تفضيل تقليل الحركة: بنحسبه بدري لأن جزء الـ cursor بيشتغل قبل تعريف الـ Lenis */
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let PROJECTS = [];
 let CURRENT_FILTER = "all"; // "all" أو أي كلمة من الـ tags (logo/card/website/video/app/voice)
 
@@ -353,6 +355,9 @@ document.addEventListener("keydown", e=>{
 function setTheme(mode){
   document.documentElement.setAttribute("data-theme", mode);
   store.set("theme", mode);
+  /* لون شريط المتصفح/الآيفون يتغير مع الثيم — إحساس متكامل على الموبايل */
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.setAttribute("content", mode === "dark" ? "#05070c" : "#f3f5f9");
 }
 document.getElementById("themeToggle").addEventListener("click", ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
@@ -363,6 +368,8 @@ document.getElementById("themeToggle").addEventListener("click", ()=>{
   const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   setTheme(saved || (prefersLight ? "light" : "dark"));
 })();
+/* زرار Smooth: هنا بدل onclick المكتوب جوه الـ HTML (ممكن Content-Security-Policy يمنعه) */
+document.getElementById("liteSwitch").addEventListener("click", ()=>{ store.set("mode","lite"); });
 
 /* =====================================================
    LANGUAGE
@@ -399,16 +406,19 @@ document.getElementById("soundToggle").addEventListener("click", function(){
   this.style.color = soundOn ? "var(--accent-2)" : "";
   if(soundOn) beep(880,.08);
 });
-document.querySelectorAll("a, button, .proj-card, .chip, .bento-card").forEach(el=>{
-  el.addEventListener("mouseenter", ()=>beep(520,.05));
+/* صوت hover بتفويض واحد على مستوى الصفحة — بيشتغل حتى على العناصر اللي بتترسم ديناميكيًا (كروت المشاريع بعد كل فلترة) */
+let lastHoverEl = null;
+document.addEventListener("pointerover", e=>{
+  const el = e.target.closest("a, button, .proj-card, .chip, .bento-card");
+  if(el && el !== lastHoverEl){ lastHoverEl = el; beep(520,.05); }
+  if(!el) lastHoverEl = null;
 });
 
 /* =====================================================
    CUSTOM CURSOR + MAGNETIC
    Desktop: hide the native pointer and keep only the interactive ring.
 ===================================================== */
-const isTouch = window.matchMedia("(hover:none), (pointer:coarse)").matches;
-if(isTouch){
+if(isTouchDevice){
   document.body.classList.add("no-cursor");
 }else{
   const ring = document.querySelector(".cursor-ring");
@@ -422,9 +432,11 @@ if(isTouch){
     my = e.clientY;
   });
 
+  /* مع تقليل الحركة: من غير ليرب — الخاتم بيلزق بالماوس على طول */
+  const LERP = REDUCED_MOTION ? 1 : 0.18;
   function cursorLoop(){
-    rx += (mx - rx) * 0.18;
-    ry += (my - ry) * 0.18;
+    rx += (mx - rx) * LERP;
+    ry += (my - ry) * LERP;
     ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
     requestAnimationFrame(cursorLoop);
   }
@@ -432,6 +444,7 @@ if(isTouch){
 
   function setupMagneticElements(){
     document.querySelectorAll(".btn-primary, .btn-ghost, .contact-btn, .nav-cta, .nav-btn, .magnetic").forEach(el=>{
+      if(REDUCED_MOTION) return; // من غير حركة مغناطيسية مع تقليل الحركة
       el.addEventListener("mousemove", e=>{
         const r = el.getBoundingClientRect();
         const relX = e.clientX - r.left - r.width / 2;
@@ -445,7 +458,7 @@ if(isTouch){
 
     // Restore the avatar's interactive parallax tilt.
     const avatarWrap = document.querySelector(".hero-avatar-wrap");
-    if(avatarWrap){
+    if(avatarWrap && !REDUCED_MOTION){
       avatarWrap.style.perspective = "800px";
       const avatarRing = avatarWrap.querySelector(".avatar-ring");
       avatarWrap.addEventListener("mousemove", e=>{
@@ -693,6 +706,26 @@ function setupCounts(){
     const r = hero.getBoundingClientRect();
     x = e.clientX - r.left; y = e.clientY - r.top;
     if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; lit.style.setProperty("--lx", x+"px"); lit.style.setProperty("--ly", y+"px"); });
+  }, {passive:true});
+})();
+
+/* لمعة الزجاج السائلة: ضوء ناعم بيتبع المؤشر فوق النافبار وشريط الفلاتر وأزرار التواصل (زي Apple) */
+(function glassGlow(){
+  if(isTouchDevice || prefersReduced) return;
+  const els = [...document.querySelectorAll(".navbar,.filter-bar,.contact-btn")];
+  if(!els.length) return;
+  let raf = 0, x = 0, y = 0;
+  addEventListener("pointermove", e=>{
+    x = e.clientX; y = e.clientY;
+    if(raf) return;
+    raf = requestAnimationFrame(()=>{
+      raf = 0;
+      els.forEach(el=>{
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (x - r.left) + "px");
+        el.style.setProperty("--my", (y - r.top) + "px");
+      });
+    });
   }, {passive:true});
 })();
 

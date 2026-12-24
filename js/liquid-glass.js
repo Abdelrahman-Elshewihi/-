@@ -43,7 +43,9 @@
 
   // الأزرار اللي ليها نفس المقاس بتتشارك فلتر واحد
   function lensFor(w, h, radius) {
-    const id = `lens-${w}-${h}-${Math.round(radius)}`;
+    // تقريب المقاسات لأقرب 4px: نفس الشكل تمامًا للعين، بس عدد الفلاتر والخرائط المولّدة بيقل بشكل ضخم (أداء أعلى مع تغيير حجم الشاشة)
+    w = Math.round(w / 4) * 4; h = Math.round(h / 4) * 4; radius = Math.round(radius / 4) * 4;
+    const id = `lens-${w}-${h}-${radius}`;
     if (lenses.has(id)) return id;
     const bevel = Math.min(22, h / 2, w / 2);
     const filter = node(defs, "filter", { id, x: 0, y: 0, width: w, height: h, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" });
